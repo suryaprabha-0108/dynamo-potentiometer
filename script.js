@@ -291,6 +291,7 @@ gridToggle.addEventListener("change", (event) => {
 
 levelButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
+    if (btn.disabled || btn.classList.contains("locked")) return;
     showScreen(gameContainer);
   });
 });
@@ -327,6 +328,7 @@ gridToggle.addEventListener("change", (event) => {
 
 levelButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
+    if (btn.disabled || btn.classList.contains("locked")) return;
     showScreen(gameContainer);
   });
 });

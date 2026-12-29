@@ -23,9 +23,26 @@
     <div class="menu-card">
       <h2 class="screen-title">Select Level</h2>
       <div class="level-grid">
-        <button class="menu-btn level-btn" data-level="1">Level 1</button>
-        <button class="menu-btn level-btn" data-level="2">Level 2</button>
-        <button class="menu-btn level-btn" data-level="3">Level 3</button>
+        <button class="menu-btn level-btn" data-level="1">
+          <span class="level-name">1. Training Stations</span>
+          <span class="level-status unlocked">Play</span>
+        </button>
+        <button class="menu-btn level-btn locked" data-level="2" disabled>
+          <span class="level-name">2. Twin Motor Challenge</span>
+          <span class="level-status">Locked</span>
+        </button>
+        <button class="menu-btn level-btn locked" data-level="3" disabled>
+          <span class="level-name">3. Foggy Turbine</span>
+          <span class="level-status">Locked</span>
+        </button>
+        <button class="menu-btn level-btn locked" data-level="4" disabled>
+          <span class="level-name">4. Backspin Crisis</span>
+          <span class="level-status">Locked</span>
+        </button>
+        <button class="menu-btn level-btn locked" data-level="5" disabled>
+          <span class="level-name">5. Final Power Restoration</span>
+          <span class="level-status">Locked</span>
+        </button>
       </div>
       <button id="backToMenuFromLevels" class="menu-btn secondary">Back</button>
     </div>
