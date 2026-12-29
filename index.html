@@ -274,10 +274,16 @@
         <h1>Level 4: Backspin Crisis</h1>
       </div>
       <div class="hud">
+        <span class="hud-item">Time: <strong id="l4TimerValue">30.0 s</strong></span>
+        <span class="hud-item">Score: <strong id="l4ScoreValue">0</strong></span>
         <span class="hud-item">Rotation: <strong id="l4RotationValue">REVERSE</strong></span>
         <span class="hud-item">Voltage: <strong id="l4VoltageValue">-4.0 V</strong></span>
       </div>
     </header>
+
+    <div class="task-banner" id="l4TaskBanner">
+      Task: Reduce Backspin Torque &lt; 20% &amp; keep Flywheel in Safe Range for <strong>4.0 s</strong> — Hold: <strong id="l4HoldProgressValue">0.0 / 4.0 s</strong>
+    </div>
 
     <main class="canvas-wrapper">
       <canvas id="level4Canvas" width="800" height="500"></canvas>
@@ -323,6 +329,31 @@
       <button id="l4RetryBtn" class="menu-btn small-btn" style="margin-left: 6px;">Retry</button>
     </div>
   </div>
+
+  <!-- Level 4 Success Screen -->
+  <section id="level4SuccessScreen" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="screen-title success-title">Level 4 Complete!</h2>
+      <p class="result-text">Backspin crisis resolved! Level 5 is now unlocked.</p>
+      <p class="result-score">Score: <strong id="l4FinalScoreValue">0</strong></p>
+      <div class="menu-actions">
+        <button id="l4SuccessLevelsBtn" class="menu-btn primary">Level Select</button>
+        <button id="l4SuccessRetryBtn" class="menu-btn">Play Again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Level 4 Retry Screen -->
+  <section id="level4FailScreen" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="screen-title fail-title">Time's Up!</h2>
+      <p class="result-text">You ran out of time before stabilizing the flywheel.</p>
+      <div class="menu-actions">
+        <button id="l4FailRetryBtn" class="menu-btn primary">Retry</button>
+        <button id="l4FailLevelsBtn" class="menu-btn secondary">Level Select</button>
+      </div>
+    </div>
+  </section>
 
   <!-- Level 3 Success Screen -->
   <section id="level3SuccessScreen" class="menu-screen hidden">

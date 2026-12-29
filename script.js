@@ -109,6 +109,16 @@ const l4EmergencyStopBtn = document.getElementById("l4EmergencyStopBtn");
 const l4RecoveryPanel = document.getElementById("l4RecoveryPanel");
 const l4ResumeBtn = document.getElementById("l4ResumeBtn");
 const l4RetryBtn = document.getElementById("l4RetryBtn");
+const l4TimerValue = document.getElementById("l4TimerValue");
+const l4ScoreValue = document.getElementById("l4ScoreValue");
+const l4HoldProgressValue = document.getElementById("l4HoldProgressValue");
+const level4SuccessScreen = document.getElementById("level4SuccessScreen");
+const level4FailScreen = document.getElementById("level4FailScreen");
+const l4FinalScoreValue = document.getElementById("l4FinalScoreValue");
+const l4SuccessLevelsBtn = document.getElementById("l4SuccessLevelsBtn");
+const l4SuccessRetryBtn = document.getElementById("l4SuccessRetryBtn");
+const l4FailRetryBtn = document.getElementById("l4FailRetryBtn");
+const l4FailLevelsBtn = document.getElementById("l4FailLevelsBtn");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -160,6 +170,11 @@ const state = {
   l4RotorAngle: 0,
   l4CurrentTorque: 67,
   l4Stopped: false,
+  level4Active: false,
+  l4TimeLeft: 30.0,
+  l4HoldTime: 0.0,
+  l4RequiredHoldTime: 4.0,
+  l4Score: 0,
   knob: {
     x: 240,
     y: 260,
@@ -818,14 +833,33 @@ function renderLevel3(dt) {
   }
 }
 
+function unlockLevel5() {
+  const level5Btn = document.querySelector('.level-btn[data-level="5"]');
+  if (!level5Btn) return;
+  level5Btn.disabled = false;
+  level5Btn.classList.remove("locked");
+  const statusEl = level5Btn.querySelector(".level-status");
+  if (statusEl) {
+    statusEl.textContent = "Play";
+    statusEl.classList.add("unlocked");
+  }
+}
+
 function startLevel4() {
   state.levelActive = false;
   state.level2Active = false;
   state.level3Active = false;
+  state.level4Active = true;
+  state.l4TimeLeft = 30.0;
+  state.l4HoldTime = 0.0;
+  state.l4Score = 0;
   state.l4Resistance = 0.2;
   state.l4CurrentTorque = 67;
   state.l4Stopped = false;
   l4RecoveryPanel.classList.add("hidden");
+  l4TimerValue.textContent = "30.0 s";
+  l4ScoreValue.textContent = "0";
+  l4HoldProgressValue.textContent = "0.0 / 4.0 s";
   l4Slider.value = 20;
   l4SliderReadout.textContent = "20%";
   showScreen(level4Container);
@@ -868,6 +902,34 @@ function renderLevel4(dt) {
   } else {
     l4FlywheelStatus.textContent = "Outside Safe Range";
     l4FlywheelStatus.classList.add("status-high");
+  }
+
+  if (state.level4Active && !state.l4Stopped) {
+    state.l4TimeLeft -= dt;
+    const torqueOk = reverseTorquePct < 20;
+
+    if (torqueOk && flywheelSafe) {
+      state.l4HoldTime += dt;
+      if (state.l4HoldTime >= state.l4RequiredHoldTime) {
+        state.level4Active = false;
+        state.l4Score = 250 + Math.round(Math.max(0, state.l4TimeLeft) * 10);
+        l4ScoreValue.textContent = `${state.l4Score}`;
+        l4FinalScoreValue.textContent = `${state.l4Score}`;
+        unlockLevel5();
+        showScreen(level4SuccessScreen);
+      }
+    } else {
+      state.l4HoldTime = Math.max(0, state.l4HoldTime - dt * 0.4);
+    }
+
+    if (state.level4Active && state.l4TimeLeft <= 0) {
+      state.l4TimeLeft = 0;
+      state.level4Active = false;
+      showScreen(level4FailScreen);
+    }
+
+    l4TimerValue.textContent = `${Math.max(0, state.l4TimeLeft).toFixed(1)} s`;
+    l4HoldProgressValue.textContent = `${state.l4HoldTime.toFixed(1)} / ${state.l4RequiredHoldTime.toFixed(1)} s`;
   }
 
   l4Ctx.clearRect(0, 0, level4Canvas.width, level4Canvas.height);
@@ -975,6 +1037,8 @@ function showScreen(screenToShow) {
     level2Container,
     level3Container,
     level4Container,
+    level4SuccessScreen,
+    level4FailScreen,
     level3SuccessScreen,
     level3FailScreen,
     level2SuccessScreen,
@@ -1084,10 +1148,28 @@ l3FailLevelsBtn.addEventListener("click", () => {
 });
 
 mainMenuFromL4Btn.addEventListener("click", () => {
+  state.level4Active = false;
   showScreen(mainMenu);
 });
 
 backToLevelsFromL4Btn.addEventListener("click", () => {
+  state.level4Active = false;
+  showScreen(levelSelectScreen);
+});
+
+l4SuccessLevelsBtn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+l4SuccessRetryBtn.addEventListener("click", () => {
+  startLevel4();
+});
+
+l4FailRetryBtn.addEventListener("click", () => {
+  startLevel4();
+});
+
+l4FailLevelsBtn.addEventListener("click", () => {
   showScreen(levelSelectScreen);
 });
 
