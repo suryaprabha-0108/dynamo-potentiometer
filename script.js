@@ -90,6 +90,16 @@ const l3SuccessRetryBtn = document.getElementById("l3SuccessRetryBtn");
 const l3FailRetryBtn = document.getElementById("l3FailRetryBtn");
 const l3FailLevelsBtn = document.getElementById("l3FailLevelsBtn");
 
+const level4Container = document.getElementById("level4Container");
+const level4Canvas = document.getElementById("level4Canvas");
+const l4Ctx = level4Canvas.getContext("2d");
+const mainMenuFromL4Btn = document.getElementById("mainMenuFromL4Btn");
+const backToLevelsFromL4Btn = document.getElementById("backToLevelsFromL4Btn");
+const l4RotationValue = document.getElementById("l4RotationValue");
+const l4VoltageValue = document.getElementById("l4VoltageValue");
+const l4Slider = document.getElementById("l4Slider");
+const l4SliderReadout = document.getElementById("l4SliderReadout");
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -136,6 +146,8 @@ const state = {
   l3HoldTime: 0.0,
   l3RequiredHoldTime: 5.0,
   l3Score: 0,
+  l4Resistance: 0.2,
+  l4RotorAngle: 0,
   knob: {
     x: 240,
     y: 260,
@@ -794,6 +806,67 @@ function renderLevel3(dt) {
   }
 }
 
+function startLevel4() {
+  state.levelActive = false;
+  state.level2Active = false;
+  state.level3Active = false;
+  state.l4Resistance = 0.2;
+  l4Slider.value = 20;
+  l4SliderReadout.textContent = "20%";
+  showScreen(level4Container);
+}
+
+function renderLevel4(dt) {
+  const control = state.l4Resistance;
+  // Reverse rotation when control < 0.6, forward when > 0.6
+  const spinSpeed = (control - 0.6) * 0.22;
+  state.l4RotorAngle += spinSpeed * (dt * 60);
+
+  const voltage = (control - 0.6) * 15;
+  const isReverse = spinSpeed < 0;
+  l4RotationValue.textContent = isReverse ? "REVERSE" : "FORWARD";
+  l4VoltageValue.textContent = `${voltage.toFixed(1)} V`;
+
+  l4Ctx.clearRect(0, 0, level4Canvas.width, level4Canvas.height);
+
+  // Reverse rotation indicator ring
+  l4Ctx.beginPath();
+  l4Ctx.arc(400, 250, 108, Math.PI * 0.2, Math.PI * 1.6);
+  l4Ctx.strokeStyle = isReverse ? "#f85149" : "#3fb950";
+  l4Ctx.lineWidth = 5;
+  l4Ctx.stroke();
+
+  // Turbine housing
+  l4Ctx.beginPath();
+  l4Ctx.arc(400, 250, 82, 0, Math.PI * 2);
+  l4Ctx.fillStyle = "#21262d";
+  l4Ctx.fill();
+  l4Ctx.lineWidth = 4;
+  l4Ctx.strokeStyle = isReverse ? "#f85149" : "#3fb950";
+  l4Ctx.stroke();
+
+  // Rotor blades
+  l4Ctx.save();
+  l4Ctx.translate(400, 250);
+  l4Ctx.rotate(state.l4RotorAngle);
+  for (let i = 0; i < 4; i++) {
+    l4Ctx.rotate(Math.PI / 2);
+    l4Ctx.fillStyle = isReverse ? "#f85149" : "#58a6ff";
+    l4Ctx.fillRect(-7, -68, 14, 54);
+  }
+  l4Ctx.restore();
+
+  l4Ctx.beginPath();
+  l4Ctx.arc(400, 250, 14, 0, Math.PI * 2);
+  l4Ctx.fillStyle = "#f0f6fc";
+  l4Ctx.fill();
+
+  l4Ctx.fillStyle = isReverse ? "#f85149" : "#3fb950";
+  l4Ctx.font = "700 15px system-ui, sans-serif";
+  l4Ctx.textAlign = "center";
+  l4Ctx.fillText(isReverse ? "BACKSPIN (REVERSE)" : "NORMAL ROTATION", 400, 390);
+}
+
 function gameLoop(now = performance.now()) {
   const dt = Math.min((now - state.lastFrameTime) / 1000, 0.1);
   state.lastFrameTime = now;
@@ -843,6 +916,9 @@ function gameLoop(now = performance.now()) {
   if (!level3Container.classList.contains("hidden")) {
     renderLevel3(dt);
   }
+  if (!level4Container.classList.contains("hidden")) {
+    renderLevel4(dt);
+  }
 
   requestAnimationFrame(gameLoop);
 }
@@ -855,6 +931,7 @@ function showScreen(screenToShow) {
     gameContainer,
     level2Container,
     level3Container,
+    level4Container,
     level3SuccessScreen,
     level3FailScreen,
     level2SuccessScreen,
@@ -908,6 +985,8 @@ levelButtons.forEach((btn) => {
       startLevel2();
     } else if (btn.dataset.level === "3") {
       startLevel3();
+    } else if (btn.dataset.level === "4") {
+      startLevel4();
     } else {
       startLevel1();
     }
@@ -959,6 +1038,20 @@ l3FailRetryBtn.addEventListener("click", () => {
 
 l3FailLevelsBtn.addEventListener("click", () => {
   showScreen(levelSelectScreen);
+});
+
+mainMenuFromL4Btn.addEventListener("click", () => {
+  showScreen(mainMenu);
+});
+
+backToLevelsFromL4Btn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+l4Slider.addEventListener("input", (event) => {
+  const val = Number(event.target.value);
+  state.l4Resistance = clamp(val / 100, 0, 1);
+  l4SliderReadout.textContent = `${val}%`;
 });
 
 l3Slider.addEventListener("input", (event) => {

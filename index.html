@@ -265,6 +265,36 @@
     </div>
   </div>
 
+  <!-- Level 4: Backspin Crisis -->
+  <div id="level4Container" class="game-container hidden">
+    <header class="game-header">
+      <div class="header-left">
+        <button id="mainMenuFromL4Btn" class="menu-btn small-btn">Main Menu</button>
+        <button id="backToLevelsFromL4Btn" class="menu-btn small-btn">Levels</button>
+        <h1>Level 4: Backspin Crisis</h1>
+      </div>
+      <div class="hud">
+        <span class="hud-item">Rotation: <strong id="l4RotationValue">REVERSE</strong></span>
+        <span class="hud-item">Voltage: <strong id="l4VoltageValue">-4.0 V</strong></span>
+      </div>
+    </header>
+
+    <main class="canvas-wrapper">
+      <canvas id="level4Canvas" width="800" height="500"></canvas>
+    </main>
+
+    <div id="l4BackspinWarning" class="overheat-warning">
+      WARNING: REVERSE ROTATION (BACKSPIN) DETECTED!
+    </div>
+
+    <section class="control-panel" aria-label="Level 4 Control Panel">
+      <div class="control-group">
+        <label for="l4Slider">Counter-Torque Control: <strong id="l4SliderReadout">20%</strong></label>
+        <input type="range" id="l4Slider" min="0" max="100" value="20" />
+      </div>
+    </section>
+  </div>
+
   <!-- Level 3 Success Screen -->
   <section id="level3SuccessScreen" class="menu-screen hidden">
     <div class="menu-card">
