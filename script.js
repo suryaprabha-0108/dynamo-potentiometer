@@ -144,6 +144,7 @@ const l5Task3Status = document.getElementById("l5Task3Status");
 const level5SuccessScreen = document.getElementById("level5SuccessScreen");
 const l5SuccessLevelsBtn = document.getElementById("l5SuccessLevelsBtn");
 const l5SuccessMenuBtn = document.getElementById("l5SuccessMenuBtn");
+const l5FinalScoreValue = document.getElementById("l5FinalScoreValue");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -1056,6 +1057,8 @@ function renderLevel5(dt) {
     state.l5RestorationPct = clamp(state.l5RestorationPct + 35 * dt, 0, 100);
     if (state.l5RestorationPct >= 100) {
       state.l5Active = false;
+      const finalScore = 500 + Math.round(state.l5EnergyPct * 5);
+      l5FinalScoreValue.textContent = `${finalScore}`;
       showScreen(level5SuccessScreen);
     }
   }
