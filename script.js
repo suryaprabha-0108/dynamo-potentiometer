@@ -72,6 +72,8 @@ const l3Slider = document.getElementById("l3Slider");
 const l3SliderReadout = document.getElementById("l3SliderReadout");
 const l3MeterVoltageValue = document.getElementById("l3MeterVoltageValue");
 const l3MeterFill = document.getElementById("l3MeterFill");
+const fogDensityValue = document.getElementById("fogDensityValue");
+const fogMeterFill = document.getElementById("fogMeterFill");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -108,6 +110,7 @@ const state = {
   l3Resistance: 0.5,
   l3RotorAngle: 0,
   fogOffset: 0,
+  fogPhase: 0,
   knob: {
     x: 240,
     y: 260,
@@ -605,10 +608,16 @@ function renderLevel3(dt) {
 
   state.l3RotorAngle += (0.015 + power * 0.14) * (dt * 60);
   state.fogOffset = (state.fogOffset + dt * 35) % 800;
+  state.fogPhase += dt * 0.45;
+
+  const fogDensityPct = Math.round(52.5 + Math.sin(state.fogPhase) * 32.5);
+  const fogAlpha = (fogDensityPct / 100) * 0.45;
 
   l3VoltageValue.textContent = `${voltage.toFixed(1)} V`;
   l3MeterVoltageValue.textContent = `${voltage.toFixed(1)} V`;
   l3MeterFill.style.width = `${voltagePct}%`;
+  fogDensityValue.textContent = `${fogDensityPct}%`;
+  fogMeterFill.style.width = `${fogDensityPct}%`;
 
   // Dark background
   l3Ctx.fillStyle = "#07090d";
@@ -661,7 +670,7 @@ function renderLevel3(dt) {
   for (let i = 0; i < 3; i++) {
     const x = ((state.fogOffset + i * 300) % 1000) - 100;
     const fogGrad = l3Ctx.createRadialGradient(x, 220 + i * 40, 20, x, 220 + i * 40, 240);
-    fogGrad.addColorStop(0, "rgba(180, 200, 220, 0.24)");
+    fogGrad.addColorStop(0, `rgba(180, 200, 220, ${fogAlpha.toFixed(2)})`);
     fogGrad.addColorStop(1, "rgba(180, 200, 220, 0)");
     l3Ctx.fillStyle = fogGrad;
     l3Ctx.fillRect(0, 0, level3Canvas.width, level3Canvas.height);
