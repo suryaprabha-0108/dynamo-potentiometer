@@ -68,7 +68,10 @@
 
   <div id="gameContainer" class="game-container hidden">
     <header class="game-header">
-      <h1>Dynamo Potentiometer</h1>
+      <div class="header-left">
+        <button id="backToLevelsBtn" class="menu-btn small-btn">Levels</button>
+        <h1>Level 1: Training Stations</h1>
+      </div>
       <div class="hud">
         <span class="hud-item">Voltage: <strong id="voltageValue">0.0 V</strong></span>
         <span class="hud-item">Resistance: <strong id="resistanceValue">50 %</strong></span>
@@ -79,8 +82,19 @@
       <canvas id="gameCanvas" width="800" height="500"></canvas>
     </main>
 
+    <section class="control-panel" aria-label="Control Panel">
+      <div class="control-group">
+        <label for="resistanceSlider">Potentiometer Resistance: <strong id="sliderReadout">50%</strong></label>
+        <input type="range" id="resistanceSlider" min="0" max="100" value="50" />
+      </div>
+      <div class="control-status">
+        <span>Turbine: <strong id="turbineStatus">Active</strong></span>
+        <span>Motor: <strong id="motorStatus">Running</strong></span>
+      </div>
+    </section>
+
     <footer class="game-footer">
-      <p>Drag the potentiometer knob or use <strong>Left / Right</strong> arrow keys to adjust resistance.</p>
+      <p>Use the control panel slider, drag the turbine dial, or press <strong>Left / Right</strong> arrow keys.</p>
     </footer>
   </div>
 

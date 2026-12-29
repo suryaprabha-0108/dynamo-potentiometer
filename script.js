@@ -9,6 +9,9 @@ const backToMenuFromLevels = document.getElementById("backToMenuFromLevels");
 const closeSettingsBtn = document.getElementById("closeSettingsBtn");
 const gridToggle = document.getElementById("gridToggle");
 const levelButtons = document.querySelectorAll(".level-btn");
+const backToLevelsBtn = document.getElementById("backToLevelsBtn");
+const resistanceSlider = document.getElementById("resistanceSlider");
+const sliderReadout = document.getElementById("sliderReadout");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -194,7 +197,7 @@ function drawPotentiometer() {
   ctx.fillStyle = "#8b949e";
   ctx.font = "600 14px system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("POTENTIOMETER", x, y + radius + 44);
+  ctx.fillText("TURBINE", x, y + radius + 44);
 }
 
 function drawDynamo() {
@@ -240,13 +243,20 @@ function drawDynamo() {
   ctx.fillStyle = "#8b949e";
   ctx.font = "600 14px system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("DYNAMO", x, y + radius + 44);
+  ctx.fillText("MOTOR", x, y + radius + 44);
 }
 
 function updateHUD() {
   const voltage = (1 - state.resistance) * 12;
+  const resistancePct = Math.round(state.resistance * 100);
   voltageEl.textContent = `${voltage.toFixed(1)} V`;
-  resistanceEl.textContent = `${Math.round(state.resistance * 100)} %`;
+  resistanceEl.textContent = `${resistancePct} %`;
+  if (resistanceSlider) {
+    resistanceSlider.value = resistancePct;
+  }
+  if (sliderReadout) {
+    sliderReadout.textContent = `${resistancePct}%`;
+  }
 }
 
 function gameLoop() {
@@ -296,6 +306,14 @@ levelButtons.forEach((btn) => {
   });
 });
 
+backToLevelsBtn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+resistanceSlider.addEventListener("input", (event) => {
+  state.resistance = clamp(Number(event.target.value) / 100, 0, 1);
+});
+
 requestAnimationFrame(gameLoop);
 }
 
@@ -331,6 +349,14 @@ levelButtons.forEach((btn) => {
     if (btn.disabled || btn.classList.contains("locked")) return;
     showScreen(gameContainer);
   });
+});
+
+backToLevelsBtn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+resistanceSlider.addEventListener("input", (event) => {
+  state.resistance = clamp(Number(event.target.value) / 100, 0, 1);
 });
 
 requestAnimationFrame(gameLoop);

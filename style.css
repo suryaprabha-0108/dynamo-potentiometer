@@ -163,6 +163,18 @@ body {
   border-radius: 10px;
 }
 
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.small-btn {
+  width: auto;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
 .game-header h1 {
   font-size: 1.35rem;
   font-weight: 700;
@@ -199,6 +211,49 @@ body {
 
 #gameCanvas:active {
   cursor: grabbing;
+}
+
+.control-panel {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 14px 18px;
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.control-group label {
+  font-size: 0.95rem;
+  color: #e6edf3;
+}
+
+.control-group input[type="range"] {
+  width: 100%;
+  accent-color: #58a6ff;
+  cursor: pointer;
+}
+
+.control-status {
+  display: flex;
+  gap: 20px;
+  font-size: 0.95rem;
+  color: #8b949e;
+}
+
+.control-status strong {
+  color: #3fb950;
 }
 
 .game-footer {
