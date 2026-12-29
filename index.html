@@ -84,9 +84,21 @@
 
     <section class="control-panel" aria-label="Control Panel">
       <div class="control-group">
-        <label for="resistanceSlider">Potentiometer Resistance: <strong id="sliderReadout">50%</strong></label>
+        <label for="resistanceSlider">Potentiometer Slider: <strong id="sliderReadout">50%</strong></label>
         <input type="range" id="resistanceSlider" min="0" max="100" value="50" />
       </div>
+
+      <div class="voltage-meter">
+        <div class="meter-header">
+          <span>Voltage Meter: <strong id="meterVoltageValue">6.0 V</strong></span>
+          <span>Target: <strong id="targetVoltageValue">8.0 V</strong></span>
+          <span id="voltageStatus" class="voltage-status status-low">Low</span>
+        </div>
+        <div class="meter-bar">
+          <div id="voltageMeterFill" class="meter-fill" style="width: 50%;"></div>
+        </div>
+      </div>
+
       <div class="control-status">
         <span>Turbine: <strong id="turbineStatus">Active</strong></span>
         <span>Motor: <strong id="motorStatus">Running</strong></span>

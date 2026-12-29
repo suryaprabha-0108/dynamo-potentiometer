@@ -256,6 +256,60 @@ body {
   color: #3fb950;
 }
 
+.voltage-meter {
+  flex: 1.2;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.meter-bar {
+  width: 100%;
+  height: 12px;
+  background-color: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background-color: #58a6ff;
+  transition: width 0.05s linear, background-color 0.15s ease;
+}
+
+.voltage-status {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.status-low {
+  background-color: rgba(210, 153, 34, 0.2);
+  color: #d29922;
+}
+
+.status-correct {
+  background-color: rgba(63, 185, 80, 0.2);
+  color: #3fb950;
+}
+
+.status-high {
+  background-color: rgba(248, 81, 73, 0.2);
+  color: #f85149;
+}
+
 .game-footer {
   font-size: 0.85rem;
   color: #8b949e;

@@ -12,6 +12,10 @@ const levelButtons = document.querySelectorAll(".level-btn");
 const backToLevelsBtn = document.getElementById("backToLevelsBtn");
 const resistanceSlider = document.getElementById("resistanceSlider");
 const sliderReadout = document.getElementById("sliderReadout");
+const meterVoltageValue = document.getElementById("meterVoltageValue");
+const targetVoltageValue = document.getElementById("targetVoltageValue");
+const voltageStatus = document.getElementById("voltageStatus");
+const voltageMeterFill = document.getElementById("voltageMeterFill");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -24,6 +28,8 @@ const state = {
   rotorAngle: 0,
   isDragging: false,
   showGrid: true,
+  targetVoltage: 8.0,
+  voltageTolerance: 0.4,
   knob: {
     x: 240,
     y: 260,
@@ -249,6 +255,8 @@ function drawDynamo() {
 function updateHUD() {
   const voltage = (1 - state.resistance) * 12;
   const resistancePct = Math.round(state.resistance * 100);
+  const voltagePct = clamp((voltage / 12) * 100, 0, 100);
+
   voltageEl.textContent = `${voltage.toFixed(1)} V`;
   resistanceEl.textContent = `${resistancePct} %`;
   if (resistanceSlider) {
@@ -256,6 +264,28 @@ function updateHUD() {
   }
   if (sliderReadout) {
     sliderReadout.textContent = `${resistancePct}%`;
+  }
+  if (meterVoltageValue) {
+    meterVoltageValue.textContent = `${voltage.toFixed(1)} V`;
+  }
+  if (targetVoltageValue) {
+    targetVoltageValue.textContent = `${state.targetVoltage.toFixed(1)} V`;
+  }
+  if (voltageMeterFill) {
+    voltageMeterFill.style.width = `${voltagePct}%`;
+  }
+  if (voltageStatus) {
+    voltageStatus.classList.remove("status-low", "status-correct", "status-high");
+    if (voltage < state.targetVoltage - state.voltageTolerance) {
+      voltageStatus.textContent = "Low";
+      voltageStatus.classList.add("status-low");
+    } else if (voltage > state.targetVoltage + state.voltageTolerance) {
+      voltageStatus.textContent = "High";
+      voltageStatus.classList.add("status-high");
+    } else {
+      voltageStatus.textContent = "Correct";
+      voltageStatus.classList.add("status-correct");
+    }
   }
 }
 
@@ -312,6 +342,7 @@ backToLevelsBtn.addEventListener("click", () => {
 
 resistanceSlider.addEventListener("input", (event) => {
   state.resistance = clamp(Number(event.target.value) / 100, 0, 1);
+  updateHUD();
 });
 
 requestAnimationFrame(gameLoop);
@@ -357,6 +388,7 @@ backToLevelsBtn.addEventListener("click", () => {
 
 resistanceSlider.addEventListener("input", (event) => {
   state.resistance = clamp(Number(event.target.value) / 100, 0, 1);
+  updateHUD();
 });
 
 requestAnimationFrame(gameLoop);
