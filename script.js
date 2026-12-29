@@ -74,6 +74,7 @@ const l3MeterVoltageValue = document.getElementById("l3MeterVoltageValue");
 const l3MeterFill = document.getElementById("l3MeterFill");
 const fogDensityValue = document.getElementById("fogDensityValue");
 const fogMeterFill = document.getElementById("fogMeterFill");
+const fogClearBtn = document.getElementById("fogClearBtn");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -111,6 +112,8 @@ const state = {
   l3RotorAngle: 0,
   fogOffset: 0,
   fogPhase: 0,
+  fogClearTimer: 0,
+  fogClearFactor: 1.0,
   knob: {
     x: 240,
     y: 260,
@@ -596,6 +599,8 @@ function startLevel3() {
   state.levelActive = false;
   state.level2Active = false;
   state.l3Resistance = 0.5;
+  state.fogClearTimer = 0;
+  state.fogClearFactor = 1.0;
   l3Slider.value = 50;
   l3SliderReadout.textContent = "50%";
   showScreen(level3Container);
@@ -610,7 +615,15 @@ function renderLevel3(dt) {
   state.fogOffset = (state.fogOffset + dt * 35) % 800;
   state.fogPhase += dt * 0.45;
 
-  const fogDensityPct = Math.round(52.5 + Math.sin(state.fogPhase) * 32.5);
+  if (state.fogClearTimer > 0) {
+    state.fogClearTimer = Math.max(0, state.fogClearTimer - dt);
+    state.fogClearFactor = Math.max(0.15, state.fogClearFactor - dt * 0.6);
+  } else {
+    state.fogClearFactor = Math.min(1.0, state.fogClearFactor + dt * 0.3);
+  }
+
+  const baseFogPct = 52.5 + Math.sin(state.fogPhase) * 32.5;
+  const fogDensityPct = Math.round(baseFogPct * state.fogClearFactor);
   const fogAlpha = (fogDensityPct / 100) * 0.45;
 
   l3VoltageValue.textContent = `${voltage.toFixed(1)} V`;
@@ -828,6 +841,10 @@ l3Slider.addEventListener("input", (event) => {
   const val = Number(event.target.value);
   state.l3Resistance = clamp(val / 100, 0, 1);
   l3SliderReadout.textContent = `${val}%`;
+});
+
+fogClearBtn.addEventListener("click", () => {
+  state.fogClearTimer = 4.0;
 });
 
 fanToggleBtn.addEventListener("click", () => {
