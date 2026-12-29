@@ -8,12 +8,17 @@
 </head>
 <body>
   <!-- Main Menu -->
-  <section id="mainMenu" class="menu-screen">
-    <div class="menu-card">
-      <h1 class="menu-title">Dynamo Potentiometer</h1>
+  <section id="mainMenu" class="menu-screen vfx-bg">
+    <div class="vfx-orb vfx-orb-1"></div>
+    <div class="vfx-orb vfx-orb-2"></div>
+    <div class="menu-card vfx-card">
+      <div class="vfx-badge">ENERGY LAB</div>
+      <h1 class="menu-title vfx-title">Dynamo Potentiometer</h1>
+      <p class="menu-subtitle">Regulate voltage. Synchronize turbines. Restore power.</p>
       <div class="menu-actions">
-        <button id="playBtn" class="menu-btn primary">Play</button>
-        <button id="settingsBtn" class="menu-btn">Settings</button>
+        <button id="playBtn" class="menu-btn primary vfx-btn">Play</button>
+        <button id="levelSelectBtn" class="menu-btn vfx-btn">Level Selection</button>
+        <button id="settingsBtn" class="menu-btn vfx-btn">Settings</button>
       </div>
     </div>
   </section>
@@ -69,6 +74,7 @@
   <div id="gameContainer" class="game-container hidden">
     <header class="game-header">
       <div class="header-left">
+        <button id="mainMenuFromL1Btn" class="menu-btn small-btn">Main Menu</button>
         <button id="backToLevelsBtn" class="menu-btn small-btn">Levels</button>
         <h1>Level 1: Training Stations</h1>
       </div>
@@ -120,6 +126,7 @@
   <div id="level2Container" class="game-container hidden">
     <header class="game-header">
       <div class="header-left">
+        <button id="mainMenuFromL2Btn" class="menu-btn small-btn">Main Menu</button>
         <button id="backToLevelsFromL2Btn" class="menu-btn small-btn">Levels</button>
         <h1>Level 2: Twin Motor Challenge</h1>
       </div>

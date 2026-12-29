@@ -358,6 +358,99 @@ body {
   color: #3fb950;
 }
 
+/* Front Page VFX */
+.vfx-bg {
+  position: relative;
+}
+
+.vfx-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(45px);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+  animation: floatOrb 6s ease-in-out infinite alternate;
+}
+
+.vfx-orb-1 {
+  width: 220px;
+  height: 220px;
+  background: #58a6ff;
+  top: -50px;
+  left: -60px;
+}
+
+.vfx-orb-2 {
+  width: 200px;
+  height: 200px;
+  background: #3fb950;
+  bottom: -50px;
+  right: -60px;
+  animation-delay: -3s;
+}
+
+.vfx-card {
+  position: relative;
+  z-index: 1;
+  border: 1px solid rgba(88, 166, 255, 0.4);
+  box-shadow: 0 0 35px rgba(88, 166, 255, 0.15), 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.vfx-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #3fb950;
+  background: rgba(63, 185, 80, 0.12);
+  border: 1px solid rgba(63, 185, 80, 0.35);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.vfx-title {
+  background: linear-gradient(90deg, #58a6ff, #3fb950, #58a6ff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmerTitle 4s linear infinite;
+}
+
+.menu-subtitle {
+  font-size: 0.9rem;
+  color: #8b949e;
+  text-align: center;
+  margin-top: -12px;
+}
+
+.vfx-btn {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.vfx-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(88, 166, 255, 0.25);
+}
+
+@keyframes floatOrb {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(18px, -18px) scale(1.12);
+  }
+}
+
+@keyframes shimmerTitle {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
 .game-footer {
   font-size: 0.85rem;
   color: #8b949e;

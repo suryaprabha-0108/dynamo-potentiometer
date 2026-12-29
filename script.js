@@ -4,7 +4,10 @@ const settingsPanel = document.getElementById("settingsPanel");
 const gameContainer = document.getElementById("gameContainer");
 
 const playBtn = document.getElementById("playBtn");
+const levelSelectBtn = document.getElementById("levelSelectBtn");
 const settingsBtn = document.getElementById("settingsBtn");
+const mainMenuFromL1Btn = document.getElementById("mainMenuFromL1Btn");
+const mainMenuFromL2Btn = document.getElementById("mainMenuFromL2Btn");
 const backToMenuFromLevels = document.getElementById("backToMenuFromLevels");
 const closeSettingsBtn = document.getElementById("closeSettingsBtn");
 const gridToggle = document.getElementById("gridToggle");
@@ -528,7 +531,20 @@ function showScreen(screenToShow) {
 }
 
 playBtn.addEventListener("click", () => {
+  startLevel1();
+});
+
+levelSelectBtn.addEventListener("click", () => {
   showScreen(levelSelectScreen);
+});
+
+mainMenuFromL1Btn.addEventListener("click", () => {
+  state.levelActive = false;
+  showScreen(mainMenu);
+});
+
+mainMenuFromL2Btn.addEventListener("click", () => {
+  showScreen(mainMenu);
 });
 
 settingsBtn.addEventListener("click", () => {
@@ -613,7 +629,20 @@ function showScreen(screenToShow) {
 }
 
 playBtn.addEventListener("click", () => {
+  startLevel1();
+});
+
+levelSelectBtn.addEventListener("click", () => {
   showScreen(levelSelectScreen);
+});
+
+mainMenuFromL1Btn.addEventListener("click", () => {
+  state.levelActive = false;
+  showScreen(mainMenu);
+});
+
+mainMenuFromL2Btn.addEventListener("click", () => {
+  showScreen(mainMenu);
 });
 
 settingsBtn.addEventListener("click", () => {
