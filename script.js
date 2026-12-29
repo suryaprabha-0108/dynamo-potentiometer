@@ -76,6 +76,9 @@ const fogDensityValue = document.getElementById("fogDensityValue");
 const fogMeterFill = document.getElementById("fogMeterFill");
 const fogClearBtn = document.getElementById("fogClearBtn");
 const l3VoltageWarning = document.getElementById("l3VoltageWarning");
+const l3StabilityValue = document.getElementById("l3StabilityValue");
+const l3StabilityMeterFill = document.getElementById("l3StabilityMeterFill");
+const l3StabilityWarning = document.getElementById("l3StabilityWarning");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -117,6 +120,7 @@ const state = {
   fogClearFactor: 1.0,
   l3FluctuationOffset: 0,
   l3FluctuationTimer: 3.5,
+  l3Stability: 100,
   knob: {
     x: 240,
     y: 260,
@@ -606,7 +610,9 @@ function startLevel3() {
   state.fogClearFactor = 1.0;
   state.l3FluctuationOffset = 0;
   state.l3FluctuationTimer = 3.5;
+  state.l3Stability = 100;
   l3VoltageWarning.classList.add("hidden");
+  l3StabilityWarning.classList.add("hidden");
   l3Slider.value = 50;
   l3SliderReadout.textContent = "50%";
   showScreen(level3Container);
@@ -628,6 +634,22 @@ function renderLevel3(dt) {
     l3VoltageWarning.classList.remove("hidden");
   } else {
     l3VoltageWarning.classList.add("hidden");
+  }
+
+  const inTargetRange = Math.abs(voltage - 6.0) <= 0.6;
+  if (inTargetRange) {
+    state.l3Stability = clamp(state.l3Stability + 12 * dt, 0, 100);
+  } else {
+    state.l3Stability = clamp(state.l3Stability - 10 * dt, 0, 100);
+  }
+  const stabilityRounded = Math.round(state.l3Stability);
+  l3StabilityValue.textContent = `${stabilityRounded}%`;
+  l3StabilityMeterFill.style.width = `${stabilityRounded}%`;
+  l3StabilityMeterFill.style.backgroundColor = stabilityRounded < 35 ? "#f85149" : "#3fb950";
+  if (stabilityRounded < 35) {
+    l3StabilityWarning.classList.remove("hidden");
+  } else {
+    l3StabilityWarning.classList.add("hidden");
   }
 
   state.l3RotorAngle += (0.015 + power * 0.14) * (dt * 60);

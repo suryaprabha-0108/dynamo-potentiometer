@@ -240,10 +240,21 @@
           <div id="fogMeterFill" class="meter-fill" style="width: 50%; background-color: #8b949e;"></div>
         </div>
       </div>
+      <div class="voltage-meter">
+        <div class="meter-header">
+          <span>Turbine Stability: <strong id="l3StabilityValue">100%</strong></span>
+        </div>
+        <div class="meter-bar">
+          <div id="l3StabilityMeterFill" class="meter-fill" style="width: 100%; background-color: #3fb950;"></div>
+        </div>
+      </div>
     </section>
 
     <div id="l3VoltageWarning" class="overheat-warning hidden">
       WARNING: Voltage fluctuation detected! Adjust slider to stabilize.
+    </div>
+    <div id="l3StabilityWarning" class="overheat-warning hidden">
+      WARNING: Turbine stability is critically low! Bring voltage back to 6.0 V.
     </div>
   </div>
 
