@@ -345,7 +345,12 @@
     </header>
 
     <div class="task-banner" id="l5TaskBanner">
-      Final Mission: Raise Main Turbine Control &ge; 75% to restore grid power!
+      <strong>Final Mission:</strong> Complete all 3 tasks to restore full power:
+      <div style="margin-top: 6px; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;">
+        <span>1. Voltage (9.0 V &plusmn; 0.8 V): <strong id="l5Task1Status">Pending</strong></span>
+        <span>2. Motor Sync (75% &plusmn; 5%): <strong id="l5Task2Status">Pending</strong></span>
+        <span>3. Turbine Stability (&ge; 80%): <strong id="l5Task3Status">50%</strong></span>
+      </div>
     </div>
 
     <main class="canvas-wrapper">
@@ -354,8 +359,12 @@
 
     <section class="control-panel" aria-label="Power Station Control Panel">
       <div class="control-group">
-        <label for="l5Slider">Main Turbine Control: <strong id="l5SliderReadout">50%</strong></label>
+        <label for="l5Slider">Voltage Control: <strong id="l5SliderReadout">50%</strong></label>
         <input type="range" id="l5Slider" min="0" max="100" value="50" />
+      </div>
+      <div class="control-group">
+        <label for="l5SyncSlider">Motor Sync Control: <strong id="l5SyncSliderReadout">40%</strong></label>
+        <input type="range" id="l5SyncSlider" min="0" max="100" value="40" />
       </div>
       <div class="control-status">
         <span>Main Turbine: <strong id="l5TurbineStatus">Active</strong></span>
@@ -384,6 +393,18 @@
       WARNING: Low Energy! Conserve remaining station energy.
     </div>
   </div>
+
+  <!-- Level 5 Success Screen -->
+  <section id="level5SuccessScreen" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="screen-title success-title">Power Restored!</h2>
+      <p class="result-text">All final challenge tasks completed. The power station is back online!</p>
+      <div class="menu-actions">
+        <button id="l5SuccessLevelsBtn" class="menu-btn primary">Level Select</button>
+        <button id="l5SuccessMenuBtn" class="menu-btn">Main Menu</button>
+      </div>
+    </div>
+  </section>
 
   <!-- Level 4 Success Screen -->
   <section id="level4SuccessScreen" class="menu-screen hidden">

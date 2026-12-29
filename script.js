@@ -136,6 +136,14 @@ const l5EnergyValue = document.getElementById("l5EnergyValue");
 const l5EnergyMeterFill = document.getElementById("l5EnergyMeterFill");
 const l5SpecialBtn = document.getElementById("l5SpecialBtn");
 const l5LowEnergyWarning = document.getElementById("l5LowEnergyWarning");
+const l5SyncSlider = document.getElementById("l5SyncSlider");
+const l5SyncSliderReadout = document.getElementById("l5SyncSliderReadout");
+const l5Task1Status = document.getElementById("l5Task1Status");
+const l5Task2Status = document.getElementById("l5Task2Status");
+const l5Task3Status = document.getElementById("l5Task3Status");
+const level5SuccessScreen = document.getElementById("level5SuccessScreen");
+const l5SuccessLevelsBtn = document.getElementById("l5SuccessLevelsBtn");
+const l5SuccessMenuBtn = document.getElementById("l5SuccessMenuBtn");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -193,6 +201,9 @@ const state = {
   l4RequiredHoldTime: 4.0,
   l4Score: 0,
   l5OutputPct: 50,
+  l5SyncPct: 40,
+  l5StabilityPct: 50,
+  l5Active: false,
   l5RotorAngle: 0,
   l5RestorationPct: 0,
   l5EnergyPct: 100,
@@ -998,11 +1009,16 @@ function startLevel5() {
   state.level2Active = false;
   state.level3Active = false;
   state.level4Active = false;
+  state.l5Active = true;
   state.l5OutputPct = 50;
+  state.l5SyncPct = 40;
+  state.l5StabilityPct = 50;
   state.l5RestorationPct = 0;
   state.l5EnergyPct = 100;
   l5Slider.value = 50;
   l5SliderReadout.textContent = "50%";
+  l5SyncSlider.value = 40;
+  l5SyncSliderReadout.textContent = "40%";
   l5RestorationValue.textContent = "0%";
   l5RestorationMeterFill.style.width = "0%";
   l5EnergyValue.textContent = "100%";
@@ -1021,9 +1037,27 @@ function renderLevel5(dt) {
   l5GridLoadValue.textContent = `${state.l5OutputPct}%`;
   l5GridStatusValue.textContent = state.l5OutputPct >= 75 ? "ONLINE" : "STANDBY";
 
-  if (state.l5OutputPct >= 75) {
-    state.l5RestorationPct = clamp(state.l5RestorationPct + 25 * dt, 0, 100);
-    state.l5EnergyPct = clamp(state.l5EnergyPct - 25 * dt, 0, 100);
+  const voltageOk = Math.abs(voltage - 9.0) <= 0.8;
+  const syncOk = Math.abs(state.l5SyncPct - 75) <= 5;
+
+  if (voltageOk && syncOk) {
+    state.l5StabilityPct = clamp(state.l5StabilityPct + 15 * dt, 0, 100);
+  } else {
+    state.l5StabilityPct = clamp(state.l5StabilityPct - 8 * dt, 0, 100);
+  }
+  const stabilityRounded = Math.round(state.l5StabilityPct);
+  const stabilityOk = stabilityRounded >= 80;
+
+  l5Task1Status.textContent = voltageOk ? "Done" : "Pending";
+  l5Task2Status.textContent = syncOk ? "Done" : "Pending";
+  l5Task3Status.textContent = `${stabilityRounded}%`;
+
+  if (state.l5Active && voltageOk && syncOk && stabilityOk) {
+    state.l5RestorationPct = clamp(state.l5RestorationPct + 35 * dt, 0, 100);
+    if (state.l5RestorationPct >= 100) {
+      state.l5Active = false;
+      showScreen(level5SuccessScreen);
+    }
   }
   const restRounded = Math.round(state.l5RestorationPct);
   l5RestorationValue.textContent = `${restRounded}%`;
@@ -1164,6 +1198,7 @@ function showScreen(screenToShow) {
     level3Container,
     level4Container,
     level5Container,
+    level5SuccessScreen,
     level4SuccessScreen,
     level4FailScreen,
     level3SuccessScreen,
@@ -1303,11 +1338,27 @@ l4FailLevelsBtn.addEventListener("click", () => {
 });
 
 mainMenuFromL5Btn.addEventListener("click", () => {
+  state.l5Active = false;
   showScreen(mainMenu);
 });
 
 backToLevelsFromL5Btn.addEventListener("click", () => {
+  state.l5Active = false;
   showScreen(levelSelectScreen);
+});
+
+l5SyncSlider.addEventListener("input", (event) => {
+  const val = Number(event.target.value);
+  state.l5SyncPct = clamp(val, 0, 100);
+  l5SyncSliderReadout.textContent = `${val}%`;
+});
+
+l5SuccessLevelsBtn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+l5SuccessMenuBtn.addEventListener("click", () => {
+  showScreen(mainMenu);
 });
 
 l5Slider.addEventListener("input", (event) => {
