@@ -75,6 +75,7 @@ const l3MeterFill = document.getElementById("l3MeterFill");
 const fogDensityValue = document.getElementById("fogDensityValue");
 const fogMeterFill = document.getElementById("fogMeterFill");
 const fogClearBtn = document.getElementById("fogClearBtn");
+const l3VoltageWarning = document.getElementById("l3VoltageWarning");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -114,6 +115,8 @@ const state = {
   fogPhase: 0,
   fogClearTimer: 0,
   fogClearFactor: 1.0,
+  l3FluctuationOffset: 0,
+  l3FluctuationTimer: 3.5,
   knob: {
     x: 240,
     y: 260,
@@ -601,15 +604,31 @@ function startLevel3() {
   state.l3Resistance = 0.5;
   state.fogClearTimer = 0;
   state.fogClearFactor = 1.0;
+  state.l3FluctuationOffset = 0;
+  state.l3FluctuationTimer = 3.5;
+  l3VoltageWarning.classList.add("hidden");
   l3Slider.value = 50;
   l3SliderReadout.textContent = "50%";
   showScreen(level3Container);
 }
 
 function renderLevel3(dt) {
+  state.l3FluctuationTimer -= dt;
+  if (state.l3FluctuationTimer <= 0) {
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    state.l3FluctuationOffset = dir * (1.2 + Math.random() * 0.8);
+    state.l3FluctuationTimer = 4.0 + Math.random() * 2.5;
+  }
+
   const power = 1 - state.l3Resistance;
-  const voltage = power * 12;
+  const voltage = clamp(power * 12 + state.l3FluctuationOffset, 0, 12);
   const voltagePct = clamp((voltage / 12) * 100, 0, 100);
+
+  if (Math.abs(state.l3FluctuationOffset) > 0.3 && Math.abs(voltage - 6.0) > 0.6) {
+    l3VoltageWarning.classList.remove("hidden");
+  } else {
+    l3VoltageWarning.classList.add("hidden");
+  }
 
   state.l3RotorAngle += (0.015 + power * 0.14) * (dt * 60);
   state.fogOffset = (state.fogOffset + dt * 35) % 800;
