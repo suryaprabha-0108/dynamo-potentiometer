@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamo Potentiometer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-container">
+    <header class="game-header">
+      <h1>Dynamo Potentiometer</h1>
+      <div class="hud">
+        <span class="hud-item">Voltage: <strong id="voltageValue">0.0 V</strong></span>
+        <span class="hud-item">Resistance: <strong id="resistanceValue">50 %</strong></span>
+      </div>
+    </header>
+
+    <main class="canvas-wrapper">
+      <canvas id="gameCanvas" width="800" height="500"></canvas>
+    </main>
+
+    <footer class="game-footer">
+      <p>Drag the potentiometer knob or use <strong>Left / Right</strong> arrow keys to adjust resistance.</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

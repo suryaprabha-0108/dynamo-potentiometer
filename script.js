@@ -1,0 +1,253 @@
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const voltageEl = document.getElementById("voltageValue");
+const resistanceEl = document.getElementById("resistanceValue");
+
+const state = {
+  resistance: 0.5, // 0.0 to 1.0
+  rotorAngle: 0,
+  isDragging: false,
+  knob: {
+    x: 240,
+    y: 260,
+    radius: 68
+  },
+  dynamo: {
+    x: 560,
+    y: 260,
+    radius: 78
+  }
+};
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function getCanvasCoords(event) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+  const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+  return {
+    x: (clientX - rect.left) * scaleX,
+    y: (clientY - rect.top) * scaleY
+  };
+}
+
+function updateResistanceFromPointer(pos) {
+  const dx = pos.x - state.knob.x;
+  const dy = pos.y - state.knob.y;
+  let angle = Math.atan2(dy, dx);
+
+  // Map angle from [-0.75 * PI, 0.75 * PI] (top-centered 270 deg sweep)
+  const minAngle = -Math.PI * 0.75;
+  const maxAngle = Math.PI * 0.75;
+  angle = clamp(angle, minAngle, maxAngle);
+  state.resistance = (angle - minAngle) / (maxAngle - minAngle);
+}
+
+function onPointerDown(event) {
+  const pos = getCanvasCoords(event);
+  const dx = pos.x - state.knob.x;
+  const dy = pos.y - state.knob.y;
+  if (Math.hypot(dx, dy) <= state.knob.radius + 16) {
+    state.isDragging = true;
+    updateResistanceFromPointer(pos);
+  }
+}
+
+function onPointerMove(event) {
+  if (!state.isDragging) return;
+  const pos = getCanvasCoords(event);
+  updateResistanceFromPointer(pos);
+}
+
+function onPointerUp() {
+  state.isDragging = false;
+}
+
+canvas.addEventListener("mousedown", onPointerDown);
+window.addEventListener("mousemove", onPointerMove);
+window.addEventListener("mouseup", onPointerUp);
+
+canvas.addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  onPointerDown(e);
+}, { passive: false });
+window.addEventListener("touchmove", (e) => {
+  if (state.isDragging) {
+    e.preventDefault();
+    onPointerMove(e);
+  }
+}, { passive: false });
+window.addEventListener("touchend", onPointerUp);
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowLeft") {
+    state.resistance = clamp(state.resistance - 0.03, 0, 1);
+  } else if (event.key === "ArrowRight") {
+    state.resistance = clamp(state.resistance + 0.03, 0, 1);
+  }
+});
+
+function drawGrid() {
+  ctx.strokeStyle = "rgba(48, 54, 61, 0.45)";
+  ctx.lineWidth = 1;
+  const step = 40;
+
+  for (let x = 0; x <= canvas.width; x += step) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= canvas.height; y += step) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+  }
+}
+
+function drawWire() {
+  const { knob, dynamo } = state;
+  const power = 1 - state.resistance;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(knob.x + knob.radius, knob.y);
+  ctx.bezierCurveTo(
+    knob.x + 170, knob.y - 60,
+    dynamo.x - 170, dynamo.y + 60,
+    dynamo.x - dynamo.radius, dynamo.y
+  );
+  ctx.strokeStyle = "#30363d";
+  ctx.lineWidth = 8;
+  ctx.stroke();
+
+  ctx.strokeStyle = `rgba(63, 185, 80, ${0.25 + power * 0.75})`;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPotentiometer() {
+  const { x, y, radius } = state.knob;
+  const minAngle = -Math.PI * 0.75 - Math.PI / 2;
+  const maxAngle = Math.PI * 0.75 - Math.PI / 2;
+  const currentAngle = minAngle + state.resistance * (maxAngle - minAngle);
+
+  // Outer arc track
+  ctx.beginPath();
+  ctx.arc(x, y, radius + 16, minAngle, maxAngle);
+  ctx.strokeStyle = "#30363d";
+  ctx.lineWidth = 6;
+  ctx.lineCap = "round";
+  ctx.stroke();
+
+  // Active arc
+  ctx.beginPath();
+  ctx.arc(x, y, radius + 16, minAngle, currentAngle);
+  ctx.strokeStyle = "#58a6ff";
+  ctx.lineWidth = 6;
+  ctx.lineCap = "round";
+  ctx.stroke();
+
+  // Knob body
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = "#21262d";
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = state.isDragging ? "#58a6ff" : "#484f58";
+  ctx.stroke();
+
+  // Pointer indicator
+  const pointerLen = radius - 14;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(
+    x + Math.cos(currentAngle) * pointerLen,
+    y + Math.sin(currentAngle) * pointerLen
+  );
+  ctx.strokeStyle = "#f0f6fc";
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  ctx.stroke();
+
+  // Label
+  ctx.fillStyle = "#8b949e";
+  ctx.font = "600 14px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("POTENTIOMETER", x, y + radius + 44);
+}
+
+function drawDynamo() {
+  const { x, y, radius } = state.dynamo;
+  const power = 1 - state.resistance;
+
+  // Glow
+  const glow = ctx.createRadialGradient(x, y, 10, x, y, radius + 28);
+  glow.addColorStop(0, `rgba(63, 185, 80, ${0.15 + power * 0.45})`);
+  glow.addColorStop(1, "rgba(63, 185, 80, 0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y, radius + 28, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Housing
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = "#21262d";
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#3fb950";
+  ctx.stroke();
+
+  // Spinning rotor blades
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(state.rotorAngle);
+  for (let i = 0; i < 4; i++) {
+    ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = "#58a6ff";
+    ctx.fillRect(-6, -radius + 14, 12, radius - 24);
+  }
+  ctx.restore();
+
+  // Center hub
+  ctx.beginPath();
+  ctx.arc(x, y, 14, 0, Math.PI * 2);
+  ctx.fillStyle = "#f0f6fc";
+  ctx.fill();
+
+  // Label
+  ctx.fillStyle = "#8b949e";
+  ctx.font = "600 14px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("DYNAMO", x, y + radius + 44);
+}
+
+function updateHUD() {
+  const voltage = (1 - state.resistance) * 12;
+  voltageEl.textContent = `${voltage.toFixed(1)} V`;
+  resistanceEl.textContent = `${Math.round(state.resistance * 100)} %`;
+}
+
+function gameLoop() {
+  const power = 1 - state.resistance;
+  state.rotorAngle += 0.015 + power * 0.14;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawGrid();
+  drawWire();
+  drawPotentiometer();
+  drawDynamo();
+  updateHUD();
+
+  requestAnimationFrame(gameLoop);
+}
+
+requestAnimationFrame(gameLoop);
