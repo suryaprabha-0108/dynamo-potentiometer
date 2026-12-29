@@ -33,8 +33,10 @@ const l2Ctx = level2Canvas.getContext("2d");
 const backToLevelsFromL2Btn = document.getElementById("backToLevelsFromL2Btn");
 const motorASpeedValue = document.getElementById("motorASpeedValue");
 const motorBSpeedValue = document.getElementById("motorBSpeedValue");
-const level2Slider = document.getElementById("level2Slider");
-const level2SliderReadout = document.getElementById("level2SliderReadout");
+const motorASlider = document.getElementById("motorASlider");
+const motorBSlider = document.getElementById("motorBSlider");
+const motorASliderReadout = document.getElementById("motorASliderReadout");
+const motorBSliderReadout = document.getElementById("motorBSliderReadout");
 const motorAStatus = document.getElementById("motorAStatus");
 const motorBStatus = document.getElementById("motorBStatus");
 
@@ -57,7 +59,8 @@ const state = {
   requiredHoldTime: 3.0,
   score: 0,
   lastFrameTime: performance.now(),
-  level2Resistance: 0.5,
+  motorASpeedPct: 50,
+  motorBSpeedPct: 50,
   motorAAngle: 0,
   motorBAngle: 0,
   knob: {
@@ -353,9 +356,12 @@ function startLevel1() {
 
 function startLevel2() {
   state.levelActive = false;
-  state.level2Resistance = 0.5;
-  level2Slider.value = 50;
-  level2SliderReadout.textContent = "50%";
+  state.motorASpeedPct = 50;
+  state.motorBSpeedPct = 50;
+  motorASlider.value = 50;
+  motorBSlider.value = 50;
+  motorASliderReadout.textContent = "50%";
+  motorBSliderReadout.textContent = "50%";
   showScreen(level2Container);
 }
 
@@ -394,9 +400,8 @@ function drawLevel2Motor(x, y, radius, angle, label, speedRpm, color) {
 }
 
 function renderLevel2(dt) {
-  const power = 1 - state.level2Resistance;
-  const speedA = Math.round(200 + power * 1000);
-  const speedB = Math.round(150 + power * 750);
+  const speedA = Math.round(200 + (state.motorASpeedPct / 100) * 1000);
+  const speedB = Math.round(200 + (state.motorBSpeedPct / 100) * 1000);
 
   state.motorAAngle += (speedA / 600) * dt * 3;
   state.motorBAngle += (speedB / 600) * dt * 3;
@@ -535,10 +540,16 @@ backToLevelsFromL2Btn.addEventListener("click", () => {
   showScreen(levelSelectScreen);
 });
 
-level2Slider.addEventListener("input", (event) => {
+motorASlider.addEventListener("input", (event) => {
   const val = Number(event.target.value);
-  state.level2Resistance = clamp(val / 100, 0, 1);
-  level2SliderReadout.textContent = `${val}%`;
+  state.motorASpeedPct = clamp(val, 0, 100);
+  motorASliderReadout.textContent = `${val}%`;
+});
+
+motorBSlider.addEventListener("input", (event) => {
+  const val = Number(event.target.value);
+  state.motorBSpeedPct = clamp(val, 0, 100);
+  motorBSliderReadout.textContent = `${val}%`;
 });
 
 backToLevelsBtn.addEventListener("click", () => {
@@ -612,10 +623,16 @@ backToLevelsFromL2Btn.addEventListener("click", () => {
   showScreen(levelSelectScreen);
 });
 
-level2Slider.addEventListener("input", (event) => {
+motorASlider.addEventListener("input", (event) => {
   const val = Number(event.target.value);
-  state.level2Resistance = clamp(val / 100, 0, 1);
-  level2SliderReadout.textContent = `${val}%`;
+  state.motorASpeedPct = clamp(val, 0, 100);
+  motorASliderReadout.textContent = `${val}%`;
+});
+
+motorBSlider.addEventListener("input", (event) => {
+  const val = Number(event.target.value);
+  state.motorBSpeedPct = clamp(val, 0, 100);
+  motorBSliderReadout.textContent = `${val}%`;
 });
 
 backToLevelsBtn.addEventListener("click", () => {
