@@ -451,6 +451,18 @@ body {
   }
 }
 
+.overheat-warning {
+  width: 100%;
+  padding: 10px 16px;
+  background-color: rgba(248, 81, 73, 0.18);
+  border: 1px solid #f85149;
+  border-radius: 8px;
+  color: #f85149;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .game-footer {
   font-size: 0.85rem;
   color: #8b949e;

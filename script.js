@@ -45,6 +45,11 @@ const motorBStatus = document.getElementById("motorBStatus");
 const syncPercentValue = document.getElementById("syncPercentValue");
 const syncStatusMessage = document.getElementById("syncStatusMessage");
 const syncMeterFill = document.getElementById("syncMeterFill");
+const tempAValue = document.getElementById("tempAValue");
+const tempBValue = document.getElementById("tempBValue");
+const tempAMeterFill = document.getElementById("tempAMeterFill");
+const tempBMeterFill = document.getElementById("tempBMeterFill");
+const overheatWarning = document.getElementById("overheatWarning");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -69,6 +74,9 @@ const state = {
   motorBSpeedPct: 50,
   motorAAngle: 0,
   motorBAngle: 0,
+  motorATemp: 30,
+  motorBTemp: 30,
+  safeTempLimit: 80,
   knob: {
     x: 240,
     y: 260,
@@ -382,10 +390,13 @@ function startLevel2() {
   state.levelActive = false;
   state.motorASpeedPct = 50;
   state.motorBSpeedPct = 50;
+  state.motorATemp = 30;
+  state.motorBTemp = 30;
   motorASlider.value = 50;
   motorBSlider.value = 50;
   motorASliderReadout.textContent = "50%";
   motorBSliderReadout.textContent = "50%";
+  overheatWarning.classList.add("hidden");
   updateLevel2SyncMeter();
   showScreen(level2Container);
 }
@@ -435,6 +446,36 @@ function renderLevel2(dt) {
   motorBSpeedValue.textContent = `${speedB} RPM`;
   motorAStatus.textContent = `${speedA} RPM`;
   motorBStatus.textContent = `${speedB} RPM`;
+
+  // Update motor temperatures gradually while running
+  const heatRateA = state.motorASpeedPct > 0 ? (state.motorASpeedPct / 100) * 6 : -4;
+  const heatRateB = state.motorBSpeedPct > 0 ? (state.motorBSpeedPct / 100) * 6 : -4;
+  state.motorATemp = clamp(state.motorATemp + heatRateA * dt, 25, 100);
+  state.motorBTemp = clamp(state.motorBTemp + heatRateB * dt, 25, 100);
+
+  const tempARounded = Math.round(state.motorATemp);
+  const tempBRounded = Math.round(state.motorBTemp);
+  tempAValue.textContent = `${tempARounded}°C`;
+  tempBValue.textContent = `${tempBRounded}°C`;
+  tempAMeterFill.style.width = `${tempARounded}%`;
+  tempBMeterFill.style.width = `${tempBRounded}%`;
+  tempAMeterFill.style.backgroundColor = state.motorATemp > state.safeTempLimit ? "#f85149" : "#3fb950";
+  tempBMeterFill.style.backgroundColor = state.motorBTemp > state.safeTempLimit ? "#f85149" : "#58a6ff";
+
+  const aOver = state.motorATemp > state.safeTempLimit;
+  const bOver = state.motorBTemp > state.safeTempLimit;
+  if (aOver || bOver) {
+    if (aOver && bOver) {
+      overheatWarning.textContent = "WARNING: Motor A and Motor B overheating!";
+    } else if (aOver) {
+      overheatWarning.textContent = "WARNING: Motor A overheating!";
+    } else {
+      overheatWarning.textContent = "WARNING: Motor B overheating!";
+    }
+    overheatWarning.classList.remove("hidden");
+  } else {
+    overheatWarning.classList.add("hidden");
+  }
 
   l2Ctx.clearRect(0, 0, level2Canvas.width, level2Canvas.height);
 

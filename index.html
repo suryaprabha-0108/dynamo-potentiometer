@@ -166,6 +166,31 @@
         </div>
       </div>
     </section>
+
+    <section class="control-panel" aria-label="Motor Temperature Meters">
+      <div class="voltage-meter">
+        <div class="meter-header">
+          <span>Motor A Temp: <strong id="tempAValue">30°C</strong></span>
+          <span>Safe Limit: 80°C</span>
+        </div>
+        <div class="meter-bar">
+          <div id="tempAMeterFill" class="meter-fill" style="width: 30%;"></div>
+        </div>
+      </div>
+      <div class="voltage-meter">
+        <div class="meter-header">
+          <span>Motor B Temp: <strong id="tempBValue">30°C</strong></span>
+          <span>Safe Limit: 80°C</span>
+        </div>
+        <div class="meter-bar">
+          <div id="tempBMeterFill" class="meter-fill" style="width: 30%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="overheatWarning" class="overheat-warning hidden">
+      WARNING: Motor overheating! Lower speed to cool down.
+    </div>
   </div>
 
   <!-- Level 1 Success Screen -->
