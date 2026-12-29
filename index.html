@@ -116,6 +116,35 @@
     </footer>
   </div>
 
+  <!-- Level 2: Twin Motor Challenge -->
+  <div id="level2Container" class="game-container hidden">
+    <header class="game-header">
+      <div class="header-left">
+        <button id="backToLevelsFromL2Btn" class="menu-btn small-btn">Levels</button>
+        <h1>Level 2: Twin Motor Challenge</h1>
+      </div>
+      <div class="hud">
+        <span class="hud-item">Motor A: <strong id="motorASpeedValue">600 RPM</strong></span>
+        <span class="hud-item">Motor B: <strong id="motorBSpeedValue">450 RPM</strong></span>
+      </div>
+    </header>
+
+    <main class="canvas-wrapper">
+      <canvas id="level2Canvas" width="800" height="500"></canvas>
+    </main>
+
+    <section class="control-panel" aria-label="Level 2 Control Panel">
+      <div class="control-group">
+        <label for="level2Slider">Potentiometer Resistance: <strong id="level2SliderReadout">50%</strong></label>
+        <input type="range" id="level2Slider" min="0" max="100" value="50" />
+      </div>
+      <div class="control-status">
+        <span>Motor A: <strong id="motorAStatus">600 RPM</strong></span>
+        <span>Motor B: <strong id="motorBStatus">450 RPM</strong></span>
+      </div>
+    </section>
+  </div>
+
   <!-- Level 1 Success Screen -->
   <section id="levelSuccessScreen" class="menu-screen hidden">
     <div class="menu-card">

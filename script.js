@@ -27,6 +27,17 @@ const successRetryBtn = document.getElementById("successRetryBtn");
 const failRetryBtn = document.getElementById("failRetryBtn");
 const failLevelsBtn = document.getElementById("failLevelsBtn");
 
+const level2Container = document.getElementById("level2Container");
+const level2Canvas = document.getElementById("level2Canvas");
+const l2Ctx = level2Canvas.getContext("2d");
+const backToLevelsFromL2Btn = document.getElementById("backToLevelsFromL2Btn");
+const motorASpeedValue = document.getElementById("motorASpeedValue");
+const motorBSpeedValue = document.getElementById("motorBSpeedValue");
+const level2Slider = document.getElementById("level2Slider");
+const level2SliderReadout = document.getElementById("level2SliderReadout");
+const motorAStatus = document.getElementById("motorAStatus");
+const motorBStatus = document.getElementById("motorBStatus");
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -46,6 +57,9 @@ const state = {
   requiredHoldTime: 3.0,
   score: 0,
   lastFrameTime: performance.now(),
+  level2Resistance: 0.5,
+  motorAAngle: 0,
+  motorBAngle: 0,
   knob: {
     x: 240,
     y: 260,
@@ -337,6 +351,90 @@ function startLevel1() {
   updateHUD();
 }
 
+function startLevel2() {
+  state.levelActive = false;
+  state.level2Resistance = 0.5;
+  level2Slider.value = 50;
+  level2SliderReadout.textContent = "50%";
+  showScreen(level2Container);
+}
+
+function drawLevel2Motor(x, y, radius, angle, label, speedRpm, color) {
+  l2Ctx.beginPath();
+  l2Ctx.arc(x, y, radius, 0, Math.PI * 2);
+  l2Ctx.fillStyle = "#21262d";
+  l2Ctx.fill();
+  l2Ctx.lineWidth = 4;
+  l2Ctx.strokeStyle = color;
+  l2Ctx.stroke();
+
+  l2Ctx.save();
+  l2Ctx.translate(x, y);
+  l2Ctx.rotate(angle);
+  for (let i = 0; i < 4; i++) {
+    l2Ctx.rotate(Math.PI / 2);
+    l2Ctx.fillStyle = color;
+    l2Ctx.fillRect(-5, -radius + 12, 10, radius - 20);
+  }
+  l2Ctx.restore();
+
+  l2Ctx.beginPath();
+  l2Ctx.arc(x, y, 12, 0, Math.PI * 2);
+  l2Ctx.fillStyle = "#f0f6fc";
+  l2Ctx.fill();
+
+  l2Ctx.fillStyle = "#e6edf3";
+  l2Ctx.font = "700 15px system-ui, sans-serif";
+  l2Ctx.textAlign = "center";
+  l2Ctx.fillText(label, x, y + radius + 28);
+
+  l2Ctx.fillStyle = color;
+  l2Ctx.font = "600 14px system-ui, sans-serif";
+  l2Ctx.fillText(`${speedRpm} RPM`, x, y + radius + 48);
+}
+
+function renderLevel2(dt) {
+  const power = 1 - state.level2Resistance;
+  const speedA = Math.round(200 + power * 1000);
+  const speedB = Math.round(150 + power * 750);
+
+  state.motorAAngle += (speedA / 600) * dt * 3;
+  state.motorBAngle += (speedB / 600) * dt * 3;
+
+  motorASpeedValue.textContent = `${speedA} RPM`;
+  motorBSpeedValue.textContent = `${speedB} RPM`;
+  motorAStatus.textContent = `${speedA} RPM`;
+  motorBStatus.textContent = `${speedB} RPM`;
+
+  l2Ctx.clearRect(0, 0, level2Canvas.width, level2Canvas.height);
+
+  // Connecting wires from left source to Motor A and Motor B
+  l2Ctx.strokeStyle = "#30363d";
+  l2Ctx.lineWidth = 6;
+  l2Ctx.beginPath();
+  l2Ctx.moveTo(140, 250);
+  l2Ctx.lineTo(360, 150);
+  l2Ctx.moveTo(140, 250);
+  l2Ctx.lineTo(360, 350);
+  l2Ctx.stroke();
+
+  // Power source node
+  l2Ctx.beginPath();
+  l2Ctx.arc(140, 250, 44, 0, Math.PI * 2);
+  l2Ctx.fillStyle = "#21262d";
+  l2Ctx.fill();
+  l2Ctx.lineWidth = 3;
+  l2Ctx.strokeStyle = "#58a6ff";
+  l2Ctx.stroke();
+  l2Ctx.fillStyle = "#8b949e";
+  l2Ctx.font = "600 13px system-ui, sans-serif";
+  l2Ctx.textAlign = "center";
+  l2Ctx.fillText("TURBINE", 140, 315);
+
+  drawLevel2Motor(460, 150, 62, state.motorAAngle, "MOTOR A", speedA, "#3fb950");
+  drawLevel2Motor(460, 350, 62, state.motorBAngle, "MOTOR B", speedB, "#58a6ff");
+}
+
 function gameLoop(now = performance.now()) {
   const dt = Math.min((now - state.lastFrameTime) / 1000, 0.1);
   state.lastFrameTime = now;
@@ -380,6 +478,10 @@ function gameLoop(now = performance.now()) {
   drawDynamo();
   updateHUD();
 
+  if (!level2Container.classList.contains("hidden")) {
+    renderLevel2(dt);
+  }
+
   requestAnimationFrame(gameLoop);
 }
 
@@ -389,6 +491,7 @@ function showScreen(screenToShow) {
     levelSelectScreen,
     settingsPanel,
     gameContainer,
+    level2Container,
     levelSuccessScreen,
     levelFailScreen
   ].forEach((el) => {
@@ -420,8 +523,22 @@ gridToggle.addEventListener("change", (event) => {
 levelButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     if (btn.disabled || btn.classList.contains("locked")) return;
-    startLevel1();
+    if (btn.dataset.level === "2") {
+      startLevel2();
+    } else {
+      startLevel1();
+    }
   });
+});
+
+backToLevelsFromL2Btn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+level2Slider.addEventListener("input", (event) => {
+  const val = Number(event.target.value);
+  state.level2Resistance = clamp(val / 100, 0, 1);
+  level2SliderReadout.textContent = `${val}%`;
 });
 
 backToLevelsBtn.addEventListener("click", () => {
@@ -483,8 +600,22 @@ gridToggle.addEventListener("change", (event) => {
 levelButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     if (btn.disabled || btn.classList.contains("locked")) return;
-    startLevel1();
+    if (btn.dataset.level === "2") {
+      startLevel2();
+    } else {
+      startLevel1();
+    }
   });
+});
+
+backToLevelsFromL2Btn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+level2Slider.addEventListener("input", (event) => {
+  const val = Number(event.target.value);
+  state.level2Resistance = clamp(val / 100, 0, 1);
+  level2SliderReadout.textContent = `${val}%`;
 });
 
 backToLevelsBtn.addEventListener("click", () => {
