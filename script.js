@@ -16,6 +16,16 @@ const meterVoltageValue = document.getElementById("meterVoltageValue");
 const targetVoltageValue = document.getElementById("targetVoltageValue");
 const voltageStatus = document.getElementById("voltageStatus");
 const voltageMeterFill = document.getElementById("voltageMeterFill");
+const timerValue = document.getElementById("timerValue");
+const scoreValue = document.getElementById("scoreValue");
+const holdProgressValue = document.getElementById("holdProgressValue");
+const levelSuccessScreen = document.getElementById("levelSuccessScreen");
+const levelFailScreen = document.getElementById("levelFailScreen");
+const finalScoreValue = document.getElementById("finalScoreValue");
+const successLevelsBtn = document.getElementById("successLevelsBtn");
+const successRetryBtn = document.getElementById("successRetryBtn");
+const failRetryBtn = document.getElementById("failRetryBtn");
+const failLevelsBtn = document.getElementById("failLevelsBtn");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -30,6 +40,12 @@ const state = {
   showGrid: true,
   targetVoltage: 8.0,
   voltageTolerance: 0.4,
+  levelActive: false,
+  timeLeft: 20.0,
+  holdTime: 0.0,
+  requiredHoldTime: 3.0,
+  score: 0,
+  lastFrameTime: performance.now(),
   knob: {
     x: 240,
     y: 260,
@@ -287,11 +303,73 @@ function updateHUD() {
       voltageStatus.classList.add("status-correct");
     }
   }
+  if (timerValue) {
+    timerValue.textContent = `${Math.max(0, state.timeLeft).toFixed(1)} s`;
+  }
+  if (scoreValue) {
+    scoreValue.textContent = `${state.score}`;
+  }
+  if (holdProgressValue) {
+    holdProgressValue.textContent = `${state.holdTime.toFixed(1)} / ${state.requiredHoldTime.toFixed(1)} s`;
+  }
 }
 
-function gameLoop() {
+function unlockLevel2() {
+  const level2Btn = document.querySelector('.level-btn[data-level="2"]');
+  if (!level2Btn) return;
+  level2Btn.disabled = false;
+  level2Btn.classList.remove("locked");
+  const statusEl = level2Btn.querySelector(".level-status");
+  if (statusEl) {
+    statusEl.textContent = "Play";
+    statusEl.classList.add("unlocked");
+  }
+}
+
+function startLevel1() {
+  state.resistance = 0.5;
+  state.timeLeft = 20.0;
+  state.holdTime = 0.0;
+  state.score = 0;
+  state.levelActive = true;
+  state.lastFrameTime = performance.now();
+  showScreen(gameContainer);
+  updateHUD();
+}
+
+function gameLoop(now = performance.now()) {
+  const dt = Math.min((now - state.lastFrameTime) / 1000, 0.1);
+  state.lastFrameTime = now;
+
   const power = 1 - state.resistance;
   state.rotorAngle += 0.015 + power * 0.14;
+
+  if (state.levelActive) {
+    state.timeLeft -= dt;
+    const voltage = (1 - state.resistance) * 12;
+    const isCorrect =
+      voltage >= state.targetVoltage - state.voltageTolerance &&
+      voltage <= state.targetVoltage + state.voltageTolerance;
+
+    if (isCorrect) {
+      state.holdTime += dt;
+      if (state.holdTime >= state.requiredHoldTime) {
+        state.levelActive = false;
+        state.score = 100 + Math.round(Math.max(0, state.timeLeft) * 10);
+        finalScoreValue.textContent = `${state.score}`;
+        unlockLevel2();
+        showScreen(levelSuccessScreen);
+      }
+    } else {
+      state.holdTime = Math.max(0, state.holdTime - dt * 0.5);
+    }
+
+    if (state.levelActive && state.timeLeft <= 0) {
+      state.timeLeft = 0;
+      state.levelActive = false;
+      showScreen(levelFailScreen);
+    }
+  }
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (state.showGrid) {
@@ -302,8 +380,18 @@ function gameLoop() {
   drawDynamo();
   updateHUD();
 
-  function showScreen(screenToShow) {
-  [mainMenu, levelSelectScreen, settingsPanel, gameContainer].forEach((el) => {
+  requestAnimationFrame(gameLoop);
+}
+
+function showScreen(screenToShow) {
+  [
+    mainMenu,
+    levelSelectScreen,
+    settingsPanel,
+    gameContainer,
+    levelSuccessScreen,
+    levelFailScreen
+  ].forEach((el) => {
     el.classList.add("hidden");
   });
   screenToShow.classList.remove("hidden");
@@ -332,11 +420,28 @@ gridToggle.addEventListener("change", (event) => {
 levelButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     if (btn.disabled || btn.classList.contains("locked")) return;
-    showScreen(gameContainer);
+    startLevel1();
   });
 });
 
 backToLevelsBtn.addEventListener("click", () => {
+  state.levelActive = false;
+  showScreen(levelSelectScreen);
+});
+
+successLevelsBtn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+successRetryBtn.addEventListener("click", () => {
+  startLevel1();
+});
+
+failRetryBtn.addEventListener("click", () => {
+  startLevel1();
+});
+
+failLevelsBtn.addEventListener("click", () => {
   showScreen(levelSelectScreen);
 });
 
@@ -378,11 +483,28 @@ gridToggle.addEventListener("change", (event) => {
 levelButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     if (btn.disabled || btn.classList.contains("locked")) return;
-    showScreen(gameContainer);
+    startLevel1();
   });
 });
 
 backToLevelsBtn.addEventListener("click", () => {
+  state.levelActive = false;
+  showScreen(levelSelectScreen);
+});
+
+successLevelsBtn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+successRetryBtn.addEventListener("click", () => {
+  startLevel1();
+});
+
+failRetryBtn.addEventListener("click", () => {
+  startLevel1();
+});
+
+failLevelsBtn.addEventListener("click", () => {
   showScreen(levelSelectScreen);
 });
 

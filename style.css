@@ -310,6 +310,44 @@ body {
   color: #f85149;
 }
 
+.task-banner {
+  width: 100%;
+  padding: 10px 16px;
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: #e6edf3;
+  text-align: center;
+}
+
+.task-banner strong {
+  color: #58a6ff;
+}
+
+.success-title {
+  color: #3fb950;
+}
+
+.fail-title {
+  color: #f85149;
+}
+
+.result-text {
+  font-size: 0.95rem;
+  color: #8b949e;
+  text-align: center;
+}
+
+.result-score {
+  font-size: 1.25rem;
+  color: #e6edf3;
+}
+
+.result-score strong {
+  color: #3fb950;
+}
+
 .game-footer {
   font-size: 0.85rem;
   color: #8b949e;

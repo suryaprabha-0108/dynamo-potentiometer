@@ -73,10 +73,16 @@
         <h1>Level 1: Training Stations</h1>
       </div>
       <div class="hud">
+        <span class="hud-item">Time: <strong id="timerValue">20.0 s</strong></span>
+        <span class="hud-item">Score: <strong id="scoreValue">0</strong></span>
         <span class="hud-item">Voltage: <strong id="voltageValue">0.0 V</strong></span>
         <span class="hud-item">Resistance: <strong id="resistanceValue">50 %</strong></span>
       </div>
     </header>
+
+    <div class="task-banner" id="taskBanner">
+      Task: Match and hold <strong>8.0 V</strong> (±0.4 V) for <strong>3.0 s</strong> — Hold: <strong id="holdProgressValue">0.0 / 3.0 s</strong>
+    </div>
 
     <main class="canvas-wrapper">
       <canvas id="gameCanvas" width="800" height="500"></canvas>
@@ -109,6 +115,31 @@
       <p>Use the control panel slider, drag the turbine dial, or press <strong>Left / Right</strong> arrow keys.</p>
     </footer>
   </div>
+
+  <!-- Level 1 Success Screen -->
+  <section id="levelSuccessScreen" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="screen-title success-title">Level 1 Complete!</h2>
+      <p class="result-text">Target voltage stabilized. Level 2 is now unlocked!</p>
+      <p class="result-score">Score: <strong id="finalScoreValue">0</strong></p>
+      <div class="menu-actions">
+        <button id="successLevelsBtn" class="menu-btn primary">Level Select</button>
+        <button id="successRetryBtn" class="menu-btn">Play Again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Level 1 Time Out / Retry Screen -->
+  <section id="levelFailScreen" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="screen-title fail-title">Time's Up!</h2>
+      <p class="result-text">You ran out of time before stabilizing the target voltage.</p>
+      <div class="menu-actions">
+        <button id="failRetryBtn" class="menu-btn primary">Retry</button>
+        <button id="failLevelsBtn" class="menu-btn secondary">Level Select</button>
+      </div>
+    </div>
+  </section>
 
   <script src="script.js"></script>
 </body>
