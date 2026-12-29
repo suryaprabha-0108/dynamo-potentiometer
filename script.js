@@ -130,6 +130,8 @@ const l5GridStatusValue = document.getElementById("l5GridStatusValue");
 const l5Slider = document.getElementById("l5Slider");
 const l5SliderReadout = document.getElementById("l5SliderReadout");
 const l5GridLoadValue = document.getElementById("l5GridLoadValue");
+const l5RestorationValue = document.getElementById("l5RestorationValue");
+const l5RestorationMeterFill = document.getElementById("l5RestorationMeterFill");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -188,6 +190,7 @@ const state = {
   l4Score: 0,
   l5OutputPct: 50,
   l5RotorAngle: 0,
+  l5RestorationPct: 0,
   knob: {
     x: 240,
     y: 260,
@@ -991,8 +994,11 @@ function startLevel5() {
   state.level3Active = false;
   state.level4Active = false;
   state.l5OutputPct = 50;
+  state.l5RestorationPct = 0;
   l5Slider.value = 50;
   l5SliderReadout.textContent = "50%";
+  l5RestorationValue.textContent = "0%";
+  l5RestorationMeterFill.style.width = "0%";
   showScreen(level5Container);
 }
 
@@ -1004,6 +1010,14 @@ function renderLevel5(dt) {
   l5VoltageValue.textContent = `${voltage.toFixed(1)} V`;
   l5GridLoadValue.textContent = `${state.l5OutputPct}%`;
   l5GridStatusValue.textContent = state.l5OutputPct >= 75 ? "ONLINE" : "STANDBY";
+
+  if (state.l5OutputPct >= 75) {
+    state.l5RestorationPct = clamp(state.l5RestorationPct + 25 * dt, 0, 100);
+  }
+  const restRounded = Math.round(state.l5RestorationPct);
+  l5RestorationValue.textContent = `${restRounded}%`;
+  l5RestorationMeterFill.style.width = `${restRounded}%`;
+  l5RestorationMeterFill.style.backgroundColor = restRounded >= 100 ? "#3fb950" : "#58a6ff";
 
   // Distinct power station background
   l5Ctx.fillStyle = "#09111a";

@@ -344,6 +344,10 @@
       </div>
     </header>
 
+    <div class="task-banner" id="l5TaskBanner">
+      Final Mission: Raise Main Turbine Control &ge; 75% to restore grid power!
+    </div>
+
     <main class="canvas-wrapper">
       <canvas id="level5Canvas" width="800" height="500"></canvas>
     </main>
@@ -356,6 +360,14 @@
       <div class="control-status">
         <span>Main Turbine: <strong id="l5TurbineStatus">Active</strong></span>
         <span>Power Grid: <strong id="l5GridLoadValue">50%</strong></span>
+      </div>
+      <div class="voltage-meter">
+        <div class="meter-header">
+          <span>Power Restoration: <strong id="l5RestorationValue">0%</strong></span>
+        </div>
+        <div class="meter-bar">
+          <div id="l5RestorationMeterFill" class="meter-fill" style="width: 0%;"></div>
+        </div>
       </div>
     </section>
   </div>
