@@ -7,7 +7,49 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="game-container">
+  <!-- Main Menu -->
+  <section id="mainMenu" class="menu-screen">
+    <div class="menu-card">
+      <h1 class="menu-title">Dynamo Potentiometer</h1>
+      <div class="menu-actions">
+        <button id="playBtn" class="menu-btn primary">Play</button>
+        <button id="settingsBtn" class="menu-btn">Settings</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Level Selection Screen -->
+  <section id="levelSelectScreen" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="screen-title">Select Level</h2>
+      <div class="level-grid">
+        <button class="menu-btn level-btn" data-level="1">Level 1</button>
+        <button class="menu-btn level-btn" data-level="2">Level 2</button>
+        <button class="menu-btn level-btn" data-level="3">Level 3</button>
+      </div>
+      <button id="backToMenuFromLevels" class="menu-btn secondary">Back</button>
+    </div>
+  </section>
+
+  <!-- Simple Settings Panel -->
+  <section id="settingsPanel" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="screen-title">Settings</h2>
+      <div class="settings-list">
+        <label class="setting-row">
+          <span>Sound Effects</span>
+          <input type="checkbox" id="soundToggle" checked />
+        </label>
+        <label class="setting-row">
+          <span>Show Grid</span>
+          <input type="checkbox" id="gridToggle" checked />
+        </label>
+      </div>
+      <button id="closeSettingsBtn" class="menu-btn secondary">Back</button>
+    </div>
+  </section>
+
+  <div id="gameContainer" class="game-container hidden">
     <header class="game-header">
       <h1>Dynamo Potentiometer</h1>
       <div class="hud">

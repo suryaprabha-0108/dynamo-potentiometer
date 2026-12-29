@@ -1,3 +1,15 @@
+const mainMenu = document.getElementById("mainMenu");
+const levelSelectScreen = document.getElementById("levelSelectScreen");
+const settingsPanel = document.getElementById("settingsPanel");
+const gameContainer = document.getElementById("gameContainer");
+
+const playBtn = document.getElementById("playBtn");
+const settingsBtn = document.getElementById("settingsBtn");
+const backToMenuFromLevels = document.getElementById("backToMenuFromLevels");
+const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+const gridToggle = document.getElementById("gridToggle");
+const levelButtons = document.querySelectorAll(".level-btn");
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -8,6 +20,7 @@ const state = {
   resistance: 0.5, // 0.0 to 1.0
   rotorAngle: 0,
   isDragging: false,
+  showGrid: true,
   knob: {
     x: 240,
     y: 260,
@@ -241,13 +254,81 @@ function gameLoop() {
   state.rotorAngle += 0.015 + power * 0.14;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawGrid();
+  if (state.showGrid) {
+    drawGrid();
+  }
   drawWire();
   drawPotentiometer();
   drawDynamo();
   updateHUD();
 
-  requestAnimationFrame(gameLoop);
+  function showScreen(screenToShow) {
+  [mainMenu, levelSelectScreen, settingsPanel, gameContainer].forEach((el) => {
+    el.classList.add("hidden");
+  });
+  screenToShow.classList.remove("hidden");
 }
+
+playBtn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+settingsBtn.addEventListener("click", () => {
+  showScreen(settingsPanel);
+});
+
+backToMenuFromLevels.addEventListener("click", () => {
+  showScreen(mainMenu);
+});
+
+closeSettingsBtn.addEventListener("click", () => {
+  showScreen(mainMenu);
+});
+
+gridToggle.addEventListener("change", (event) => {
+  state.showGrid = event.target.checked;
+});
+
+levelButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    showScreen(gameContainer);
+  });
+});
+
+requestAnimationFrame(gameLoop);
+}
+
+function showScreen(screenToShow) {
+  [mainMenu, levelSelectScreen, settingsPanel, gameContainer].forEach((el) => {
+    el.classList.add("hidden");
+  });
+  screenToShow.classList.remove("hidden");
+}
+
+playBtn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+settingsBtn.addEventListener("click", () => {
+  showScreen(settingsPanel);
+});
+
+backToMenuFromLevels.addEventListener("click", () => {
+  showScreen(mainMenu);
+});
+
+closeSettingsBtn.addEventListener("click", () => {
+  showScreen(mainMenu);
+});
+
+gridToggle.addEventListener("change", (event) => {
+  state.showGrid = event.target.checked;
+});
+
+levelButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    showScreen(gameContainer);
+  });
+});
 
 requestAnimationFrame(gameLoop);
