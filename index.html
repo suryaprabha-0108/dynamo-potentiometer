@@ -330,6 +330,36 @@
     </div>
   </div>
 
+  <!-- Level 5: Final Power Restoration -->
+  <div id="level5Container" class="game-container hidden">
+    <header class="game-header">
+      <div class="header-left">
+        <button id="mainMenuFromL5Btn" class="menu-btn small-btn">Main Menu</button>
+        <button id="backToLevelsFromL5Btn" class="menu-btn small-btn">Levels</button>
+        <h1>Level 5: Final Power Restoration</h1>
+      </div>
+      <div class="hud">
+        <span class="hud-item">Station Output: <strong id="l5VoltageValue">6.0 V</strong></span>
+        <span class="hud-item">Grid Status: <strong id="l5GridStatusValue">STANDBY</strong></span>
+      </div>
+    </header>
+
+    <main class="canvas-wrapper">
+      <canvas id="level5Canvas" width="800" height="500"></canvas>
+    </main>
+
+    <section class="control-panel" aria-label="Power Station Control Panel">
+      <div class="control-group">
+        <label for="l5Slider">Main Turbine Control: <strong id="l5SliderReadout">50%</strong></label>
+        <input type="range" id="l5Slider" min="0" max="100" value="50" />
+      </div>
+      <div class="control-status">
+        <span>Main Turbine: <strong id="l5TurbineStatus">Active</strong></span>
+        <span>Power Grid: <strong id="l5GridLoadValue">50%</strong></span>
+      </div>
+    </section>
+  </div>
+
   <!-- Level 4 Success Screen -->
   <section id="level4SuccessScreen" class="menu-screen hidden">
     <div class="menu-card">

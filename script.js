@@ -120,6 +120,17 @@ const l4SuccessRetryBtn = document.getElementById("l4SuccessRetryBtn");
 const l4FailRetryBtn = document.getElementById("l4FailRetryBtn");
 const l4FailLevelsBtn = document.getElementById("l4FailLevelsBtn");
 
+const level5Container = document.getElementById("level5Container");
+const level5Canvas = document.getElementById("level5Canvas");
+const l5Ctx = level5Canvas.getContext("2d");
+const mainMenuFromL5Btn = document.getElementById("mainMenuFromL5Btn");
+const backToLevelsFromL5Btn = document.getElementById("backToLevelsFromL5Btn");
+const l5VoltageValue = document.getElementById("l5VoltageValue");
+const l5GridStatusValue = document.getElementById("l5GridStatusValue");
+const l5Slider = document.getElementById("l5Slider");
+const l5SliderReadout = document.getElementById("l5SliderReadout");
+const l5GridLoadValue = document.getElementById("l5GridLoadValue");
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -175,6 +186,8 @@ const state = {
   l4HoldTime: 0.0,
   l4RequiredHoldTime: 4.0,
   l4Score: 0,
+  l5OutputPct: 50,
+  l5RotorAngle: 0,
   knob: {
     x: 240,
     y: 260,
@@ -972,6 +985,81 @@ function renderLevel4(dt) {
   l4Ctx.fillText(isReverse ? "BACKSPIN (REVERSE)" : "NORMAL ROTATION", 400, 390);
 }
 
+function startLevel5() {
+  state.levelActive = false;
+  state.level2Active = false;
+  state.level3Active = false;
+  state.level4Active = false;
+  state.l5OutputPct = 50;
+  l5Slider.value = 50;
+  l5SliderReadout.textContent = "50%";
+  showScreen(level5Container);
+}
+
+function renderLevel5(dt) {
+  const power = state.l5OutputPct / 100;
+  const voltage = power * 12;
+  state.l5RotorAngle += (0.02 + power * 0.16) * (dt * 60);
+
+  l5VoltageValue.textContent = `${voltage.toFixed(1)} V`;
+  l5GridLoadValue.textContent = `${state.l5OutputPct}%`;
+  l5GridStatusValue.textContent = state.l5OutputPct >= 75 ? "ONLINE" : "STANDBY";
+
+  // Distinct power station background
+  l5Ctx.fillStyle = "#09111a";
+  l5Ctx.fillRect(0, 0, level5Canvas.width, level5Canvas.height);
+
+  // Power bus conduits
+  l5Ctx.strokeStyle = `rgba(88, 166, 255, ${0.25 + power * 0.75})`;
+  l5Ctx.lineWidth = 6;
+  l5Ctx.beginPath();
+  l5Ctx.moveTo(280, 250);
+  l5Ctx.lineTo(540, 160);
+  l5Ctx.moveTo(280, 250);
+  l5Ctx.lineTo(540, 250);
+  l5Ctx.moveTo(280, 250);
+  l5Ctx.lineTo(540, 340);
+  l5Ctx.stroke();
+
+  // Main Turbine
+  l5Ctx.beginPath();
+  l5Ctx.arc(220, 250, 74, 0, Math.PI * 2);
+  l5Ctx.fillStyle = "#161b22";
+  l5Ctx.fill();
+  l5Ctx.lineWidth = 4;
+  l5Ctx.strokeStyle = "#58a6ff";
+  l5Ctx.stroke();
+
+  l5Ctx.save();
+  l5Ctx.translate(220, 250);
+  l5Ctx.rotate(state.l5RotorAngle);
+  for (let i = 0; i < 6; i++) {
+    l5Ctx.rotate(Math.PI / 3);
+    l5Ctx.fillStyle = "#3fb950";
+    l5Ctx.fillRect(-5, -60, 10, 48);
+  }
+  l5Ctx.restore();
+
+  l5Ctx.fillStyle = "#e6edf3";
+  l5Ctx.font = "700 14px system-ui, sans-serif";
+  l5Ctx.textAlign = "center";
+  l5Ctx.fillText("MAIN TURBINE", 220, 354);
+
+  // Power Station Grid Nodes
+  [160, 250, 340].forEach((ny, idx) => {
+    l5Ctx.beginPath();
+    l5Ctx.arc(580, ny, 28, 0, Math.PI * 2);
+    l5Ctx.fillStyle = "#161b22";
+    l5Ctx.fill();
+    l5Ctx.lineWidth = 3;
+    l5Ctx.strokeStyle = power >= 0.75 ? "#3fb950" : "#58a6ff";
+    l5Ctx.stroke();
+    l5Ctx.fillStyle = "#8b949e";
+    l5Ctx.font = "600 12px system-ui, sans-serif";
+    l5Ctx.fillText(`GRID ${idx + 1}`, 645, ny + 4);
+  });
+}
+
 function gameLoop(now = performance.now()) {
   const dt = Math.min((now - state.lastFrameTime) / 1000, 0.1);
   state.lastFrameTime = now;
@@ -1024,6 +1112,9 @@ function gameLoop(now = performance.now()) {
   if (!level4Container.classList.contains("hidden")) {
     renderLevel4(dt);
   }
+  if (!level5Container.classList.contains("hidden")) {
+    renderLevel5(dt);
+  }
 
   requestAnimationFrame(gameLoop);
 }
@@ -1037,6 +1128,7 @@ function showScreen(screenToShow) {
     level2Container,
     level3Container,
     level4Container,
+    level5Container,
     level4SuccessScreen,
     level4FailScreen,
     level3SuccessScreen,
@@ -1094,6 +1186,8 @@ levelButtons.forEach((btn) => {
       startLevel3();
     } else if (btn.dataset.level === "4") {
       startLevel4();
+    } else if (btn.dataset.level === "5") {
+      startLevel5();
     } else {
       startLevel1();
     }
@@ -1171,6 +1265,20 @@ l4FailRetryBtn.addEventListener("click", () => {
 
 l4FailLevelsBtn.addEventListener("click", () => {
   showScreen(levelSelectScreen);
+});
+
+mainMenuFromL5Btn.addEventListener("click", () => {
+  showScreen(mainMenu);
+});
+
+backToLevelsFromL5Btn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+l5Slider.addEventListener("input", (event) => {
+  const val = Number(event.target.value);
+  state.l5OutputPct = clamp(val, 0, 100);
+  l5SliderReadout.textContent = `${val}%`;
 });
 
 l4Slider.addEventListener("input", (event) => {
