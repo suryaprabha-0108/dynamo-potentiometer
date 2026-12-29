@@ -79,6 +79,16 @@ const l3VoltageWarning = document.getElementById("l3VoltageWarning");
 const l3StabilityValue = document.getElementById("l3StabilityValue");
 const l3StabilityMeterFill = document.getElementById("l3StabilityMeterFill");
 const l3StabilityWarning = document.getElementById("l3StabilityWarning");
+const l3TimerValue = document.getElementById("l3TimerValue");
+const l3ScoreValue = document.getElementById("l3ScoreValue");
+const l3HoldProgressValue = document.getElementById("l3HoldProgressValue");
+const level3SuccessScreen = document.getElementById("level3SuccessScreen");
+const level3FailScreen = document.getElementById("level3FailScreen");
+const l3FinalScoreValue = document.getElementById("l3FinalScoreValue");
+const l3SuccessLevelsBtn = document.getElementById("l3SuccessLevelsBtn");
+const l3SuccessRetryBtn = document.getElementById("l3SuccessRetryBtn");
+const l3FailRetryBtn = document.getElementById("l3FailRetryBtn");
+const l3FailLevelsBtn = document.getElementById("l3FailLevelsBtn");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -121,6 +131,11 @@ const state = {
   l3FluctuationOffset: 0,
   l3FluctuationTimer: 3.5,
   l3Stability: 100,
+  level3Active: false,
+  l3TimeLeft: 30.0,
+  l3HoldTime: 0.0,
+  l3RequiredHoldTime: 5.0,
+  l3Score: 0,
   knob: {
     x: 240,
     y: 260,
@@ -602,9 +617,25 @@ function renderLevel2(dt) {
   drawLevel2Motor(460, 350, 62, state.motorBAngle, "MOTOR B", speedB, "#58a6ff");
 }
 
+function unlockLevel4() {
+  const level4Btn = document.querySelector('.level-btn[data-level="4"]');
+  if (!level4Btn) return;
+  level4Btn.disabled = false;
+  level4Btn.classList.remove("locked");
+  const statusEl = level4Btn.querySelector(".level-status");
+  if (statusEl) {
+    statusEl.textContent = "Play";
+    statusEl.classList.add("unlocked");
+  }
+}
+
 function startLevel3() {
   state.levelActive = false;
   state.level2Active = false;
+  state.level3Active = true;
+  state.l3TimeLeft = 30.0;
+  state.l3HoldTime = 0.0;
+  state.l3Score = 0;
   state.l3Resistance = 0.5;
   state.fogClearTimer = 0;
   state.fogClearFactor = 1.0;
@@ -613,6 +644,9 @@ function startLevel3() {
   state.l3Stability = 100;
   l3VoltageWarning.classList.add("hidden");
   l3StabilityWarning.classList.add("hidden");
+  l3TimerValue.textContent = "30.0 s";
+  l3ScoreValue.textContent = "0";
+  l3HoldProgressValue.textContent = "0.0 / 5.0 s";
   l3Slider.value = 50;
   l3SliderReadout.textContent = "50%";
   showScreen(level3Container);
@@ -650,6 +684,35 @@ function renderLevel3(dt) {
     l3StabilityWarning.classList.remove("hidden");
   } else {
     l3StabilityWarning.classList.add("hidden");
+  }
+
+  if (state.level3Active) {
+    state.l3TimeLeft -= dt;
+    const fogOk = fogDensityPct <= 60;
+    const stabilityOk = state.l3Stability >= 60;
+
+    if (inTargetRange && fogOk && stabilityOk) {
+      state.l3HoldTime += dt;
+      if (state.l3HoldTime >= state.l3RequiredHoldTime) {
+        state.level3Active = false;
+        state.l3Score = 200 + Math.round(Math.max(0, state.l3TimeLeft) * 10);
+        l3ScoreValue.textContent = `${state.l3Score}`;
+        l3FinalScoreValue.textContent = `${state.l3Score}`;
+        unlockLevel4();
+        showScreen(level3SuccessScreen);
+      }
+    } else {
+      state.l3HoldTime = Math.max(0, state.l3HoldTime - dt * 0.4);
+    }
+
+    if (state.level3Active && (state.l3TimeLeft <= 0 || state.l3Stability <= 0)) {
+      state.l3TimeLeft = Math.max(0, state.l3TimeLeft);
+      state.level3Active = false;
+      showScreen(level3FailScreen);
+    }
+
+    l3TimerValue.textContent = `${Math.max(0, state.l3TimeLeft).toFixed(1)} s`;
+    l3HoldProgressValue.textContent = `${state.l3HoldTime.toFixed(1)} / ${state.l3RequiredHoldTime.toFixed(1)} s`;
   }
 
   state.l3RotorAngle += (0.015 + power * 0.14) * (dt * 60);
@@ -792,6 +855,8 @@ function showScreen(screenToShow) {
     gameContainer,
     level2Container,
     level3Container,
+    level3SuccessScreen,
+    level3FailScreen,
     level2SuccessScreen,
     level2FailScreen,
     levelSuccessScreen,
@@ -871,10 +936,28 @@ l2FailLevelsBtn.addEventListener("click", () => {
 });
 
 mainMenuFromL3Btn.addEventListener("click", () => {
+  state.level3Active = false;
   showScreen(mainMenu);
 });
 
 backToLevelsFromL3Btn.addEventListener("click", () => {
+  state.level3Active = false;
+  showScreen(levelSelectScreen);
+});
+
+l3SuccessLevelsBtn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+l3SuccessRetryBtn.addEventListener("click", () => {
+  startLevel3();
+});
+
+l3FailRetryBtn.addEventListener("click", () => {
+  startLevel3();
+});
+
+l3FailLevelsBtn.addEventListener("click", () => {
   showScreen(levelSelectScreen);
 });
 

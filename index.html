@@ -209,10 +209,16 @@
         <h1>Level 3: Foggy Turbine</h1>
       </div>
       <div class="hud">
-        <span class="hud-item">Voltage: <strong id="l3VoltageValue">6.0 V</strong></span>
-        <span class="hud-item">Visibility: <strong>Low (Fog)</strong></span>
+        <span class="hud-item">Time: <strong id="l3TimerValue">30.0 s</strong></span>
+        <span class="hud-item">Score: <strong id="l3ScoreValue">0</strong></span>
+        <span class="hud-item">Target: <strong id="l3TargetVoltageValue">6.0 V</strong></span>
+        <span class="hud-item">Current: <strong id="l3VoltageValue">6.0 V</strong></span>
       </div>
     </header>
+
+    <div class="task-banner" id="l3TaskBanner">
+      Task: Keep Current Voltage near <strong>6.0 V</strong>, Fog &le; 60%, &amp; Stability &ge; 60% for <strong>5.0 s</strong> — Hold: <strong id="l3HoldProgressValue">0.0 / 5.0 s</strong>
+    </div>
 
     <main class="canvas-wrapper">
       <canvas id="level3Canvas" width="800" height="500"></canvas>
@@ -225,7 +231,8 @@
       </div>
       <div class="voltage-meter">
         <div class="meter-header">
-          <span>Voltage Meter: <strong id="l3MeterVoltageValue">6.0 V</strong></span>
+          <span>Current: <strong id="l3MeterVoltageValue">6.0 V</strong></span>
+          <span>Target: <strong>6.0 V</strong></span>
         </div>
         <div class="meter-bar">
           <div id="l3MeterFill" class="meter-fill" style="width: 50%;"></div>
@@ -257,6 +264,31 @@
       WARNING: Turbine stability is critically low! Bring voltage back to 6.0 V.
     </div>
   </div>
+
+  <!-- Level 3 Success Screen -->
+  <section id="level3SuccessScreen" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="screen-title success-title">Level 3 Complete!</h2>
+      <p class="result-text">Foggy turbine stabilized! Level 4 is now unlocked.</p>
+      <p class="result-score">Score: <strong id="l3FinalScoreValue">0</strong></p>
+      <div class="menu-actions">
+        <button id="l3SuccessLevelsBtn" class="menu-btn primary">Level Select</button>
+        <button id="l3SuccessRetryBtn" class="menu-btn">Play Again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Level 3 Retry Screen -->
+  <section id="level3FailScreen" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="screen-title fail-title">Challenge Failed!</h2>
+      <p class="result-text">Time ran out or turbine stability dropped to 0%.</p>
+      <div class="menu-actions">
+        <button id="l3FailRetryBtn" class="menu-btn primary">Retry</button>
+        <button id="l3FailLevelsBtn" class="menu-btn secondary">Level Select</button>
+      </div>
+    </div>
+  </section>
 
   <!-- Level 2 Success Screen -->
   <section id="level2SuccessScreen" class="menu-screen hidden">
