@@ -99,6 +99,9 @@ const l4RotationValue = document.getElementById("l4RotationValue");
 const l4VoltageValue = document.getElementById("l4VoltageValue");
 const l4Slider = document.getElementById("l4Slider");
 const l4SliderReadout = document.getElementById("l4SliderReadout");
+const l4TorqueValue = document.getElementById("l4TorqueValue");
+const l4TorqueMeterFill = document.getElementById("l4TorqueMeterFill");
+const l4TorqueWarning = document.getElementById("l4TorqueWarning");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -826,6 +829,16 @@ function renderLevel4(dt) {
   const isReverse = spinSpeed < 0;
   l4RotationValue.textContent = isReverse ? "REVERSE" : "FORWARD";
   l4VoltageValue.textContent = `${voltage.toFixed(1)} V`;
+
+  const reverseTorquePct = control < 0.6 ? Math.round(((0.6 - control) / 0.6) * 100) : 0;
+  l4TorqueValue.textContent = `${reverseTorquePct}%`;
+  l4TorqueMeterFill.style.width = `${reverseTorquePct}%`;
+  l4TorqueMeterFill.style.backgroundColor = reverseTorquePct >= 60 ? "#f85149" : "#d29922";
+  if (reverseTorquePct >= 60) {
+    l4TorqueWarning.classList.remove("hidden");
+  } else {
+    l4TorqueWarning.classList.add("hidden");
+  }
 
   l4Ctx.clearRect(0, 0, level4Canvas.width, level4Canvas.height);
 

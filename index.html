@@ -286,11 +286,22 @@
     <div id="l4BackspinWarning" class="overheat-warning">
       WARNING: REVERSE ROTATION (BACKSPIN) DETECTED!
     </div>
+    <div id="l4TorqueWarning" class="overheat-warning hidden">
+      WARNING: Reverse torque is too high! Increase counter-torque.
+    </div>
 
     <section class="control-panel" aria-label="Level 4 Control Panel">
       <div class="control-group">
         <label for="l4Slider">Counter-Torque Control: <strong id="l4SliderReadout">20%</strong></label>
         <input type="range" id="l4Slider" min="0" max="100" value="20" />
+      </div>
+      <div class="voltage-meter">
+        <div class="meter-header">
+          <span>Backspin Torque: <strong id="l4TorqueValue">67%</strong></span>
+        </div>
+        <div class="meter-bar">
+          <div id="l4TorqueMeterFill" class="meter-fill" style="width: 67%; background-color: #f85149;"></div>
+        </div>
       </div>
     </section>
   </div>
