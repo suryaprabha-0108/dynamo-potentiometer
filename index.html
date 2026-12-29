@@ -360,6 +360,7 @@
       <div class="control-status">
         <span>Main Turbine: <strong id="l5TurbineStatus">Active</strong></span>
         <span>Power Grid: <strong id="l5GridLoadValue">50%</strong></span>
+        <button id="l5SpecialBtn" class="menu-btn small-btn primary">Power Surge (-15% Energy)</button>
       </div>
       <div class="voltage-meter">
         <div class="meter-header">
@@ -378,6 +379,10 @@
         </div>
       </div>
     </section>
+
+    <div id="l5LowEnergyWarning" class="overheat-warning hidden">
+      WARNING: Low Energy! Conserve remaining station energy.
+    </div>
   </div>
 
   <!-- Level 4 Success Screen -->

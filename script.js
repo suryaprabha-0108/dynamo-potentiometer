@@ -134,6 +134,8 @@ const l5RestorationValue = document.getElementById("l5RestorationValue");
 const l5RestorationMeterFill = document.getElementById("l5RestorationMeterFill");
 const l5EnergyValue = document.getElementById("l5EnergyValue");
 const l5EnergyMeterFill = document.getElementById("l5EnergyMeterFill");
+const l5SpecialBtn = document.getElementById("l5SpecialBtn");
+const l5LowEnergyWarning = document.getElementById("l5LowEnergyWarning");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -1005,6 +1007,8 @@ function startLevel5() {
   l5RestorationMeterFill.style.width = "0%";
   l5EnergyValue.textContent = "100%";
   l5EnergyMeterFill.style.width = "100%";
+  l5LowEnergyWarning.classList.add("hidden");
+  l5SpecialBtn.disabled = false;
   showScreen(level5Container);
 }
 
@@ -1029,6 +1033,12 @@ function renderLevel5(dt) {
   const energyRounded = Math.round(state.l5EnergyPct);
   l5EnergyValue.textContent = `${energyRounded}%`;
   l5EnergyMeterFill.style.width = `${energyRounded}%`;
+  l5SpecialBtn.disabled = state.l5EnergyPct <= 0;
+  if (energyRounded <= 25) {
+    l5LowEnergyWarning.classList.remove("hidden");
+  } else {
+    l5LowEnergyWarning.classList.add("hidden");
+  }
 
   // Distinct power station background
   l5Ctx.fillStyle = "#09111a";
@@ -1304,6 +1314,12 @@ l5Slider.addEventListener("input", (event) => {
   const val = Number(event.target.value);
   state.l5OutputPct = clamp(val, 0, 100);
   l5SliderReadout.textContent = `${val}%`;
+});
+
+l5SpecialBtn.addEventListener("click", () => {
+  if (state.l5EnergyPct <= 0) return;
+  state.l5EnergyPct = Math.max(0, state.l5EnergyPct - 15);
+  state.l5RestorationPct = Math.min(100, state.l5RestorationPct + 15);
 });
 
 l4Slider.addEventListener("input", (event) => {
