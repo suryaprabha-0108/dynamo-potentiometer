@@ -147,6 +147,18 @@
         <span>Motor B: <strong id="motorBStatus">700 RPM</strong></span>
       </div>
     </section>
+
+    <section class="control-panel" aria-label="Energy Sync Meter">
+      <div class="voltage-meter">
+        <div class="meter-header">
+          <span>Energy Sync Meter: <strong id="syncPercentValue">100%</strong></span>
+          <span id="syncStatusMessage" class="sync-message synced">Motors well synchronized!</span>
+        </div>
+        <div class="meter-bar">
+          <div id="syncMeterFill" class="meter-fill" style="width: 100%;"></div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- Level 1 Success Screen -->

@@ -348,6 +348,16 @@ body {
   color: #3fb950;
 }
 
+.sync-message {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #d29922;
+}
+
+.sync-message.synced {
+  color: #3fb950;
+}
+
 .game-footer {
   font-size: 0.85rem;
   color: #8b949e;

@@ -39,6 +39,9 @@ const motorASliderReadout = document.getElementById("motorASliderReadout");
 const motorBSliderReadout = document.getElementById("motorBSliderReadout");
 const motorAStatus = document.getElementById("motorAStatus");
 const motorBStatus = document.getElementById("motorBStatus");
+const syncPercentValue = document.getElementById("syncPercentValue");
+const syncStatusMessage = document.getElementById("syncStatusMessage");
+const syncMeterFill = document.getElementById("syncMeterFill");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -354,6 +357,24 @@ function startLevel1() {
   updateHUD();
 }
 
+function updateLevel2SyncMeter() {
+  const diff = Math.abs(state.motorASpeedPct - state.motorBSpeedPct);
+  const syncPct = Math.max(0, 100 - diff);
+  const isSynced = diff <= 5;
+
+  syncPercentValue.textContent = `${syncPct}%`;
+  syncMeterFill.style.width = `${syncPct}%`;
+  syncMeterFill.style.backgroundColor = isSynced ? "#3fb950" : "#58a6ff";
+
+  if (isSynced) {
+    syncStatusMessage.textContent = "Motors well synchronized!";
+    syncStatusMessage.classList.add("synced");
+  } else {
+    syncStatusMessage.textContent = "Adjust speeds to sync";
+    syncStatusMessage.classList.remove("synced");
+  }
+}
+
 function startLevel2() {
   state.levelActive = false;
   state.motorASpeedPct = 50;
@@ -362,6 +383,7 @@ function startLevel2() {
   motorBSlider.value = 50;
   motorASliderReadout.textContent = "50%";
   motorBSliderReadout.textContent = "50%";
+  updateLevel2SyncMeter();
   showScreen(level2Container);
 }
 
@@ -544,12 +566,14 @@ motorASlider.addEventListener("input", (event) => {
   const val = Number(event.target.value);
   state.motorASpeedPct = clamp(val, 0, 100);
   motorASliderReadout.textContent = `${val}%`;
+  updateLevel2SyncMeter();
 });
 
 motorBSlider.addEventListener("input", (event) => {
   const val = Number(event.target.value);
   state.motorBSpeedPct = clamp(val, 0, 100);
   motorBSliderReadout.textContent = `${val}%`;
+  updateLevel2SyncMeter();
 });
 
 backToLevelsBtn.addEventListener("click", () => {
@@ -627,12 +651,14 @@ motorASlider.addEventListener("input", (event) => {
   const val = Number(event.target.value);
   state.motorASpeedPct = clamp(val, 0, 100);
   motorASliderReadout.textContent = `${val}%`;
+  updateLevel2SyncMeter();
 });
 
 motorBSlider.addEventListener("input", (event) => {
   const val = Number(event.target.value);
   state.motorBSpeedPct = clamp(val, 0, 100);
   motorBSliderReadout.textContent = `${val}%`;
+  updateLevel2SyncMeter();
 });
 
 backToLevelsBtn.addEventListener("click", () => {
