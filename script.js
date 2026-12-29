@@ -102,6 +102,13 @@ const l4SliderReadout = document.getElementById("l4SliderReadout");
 const l4TorqueValue = document.getElementById("l4TorqueValue");
 const l4TorqueMeterFill = document.getElementById("l4TorqueMeterFill");
 const l4TorqueWarning = document.getElementById("l4TorqueWarning");
+const l4FlywheelSpeedValue = document.getElementById("l4FlywheelSpeedValue");
+const l4FlywheelStatus = document.getElementById("l4FlywheelStatus");
+const l4FlywheelMeterFill = document.getElementById("l4FlywheelMeterFill");
+const l4EmergencyStopBtn = document.getElementById("l4EmergencyStopBtn");
+const l4RecoveryPanel = document.getElementById("l4RecoveryPanel");
+const l4ResumeBtn = document.getElementById("l4ResumeBtn");
+const l4RetryBtn = document.getElementById("l4RetryBtn");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -152,6 +159,7 @@ const state = {
   l4Resistance: 0.2,
   l4RotorAngle: 0,
   l4CurrentTorque: 67,
+  l4Stopped: false,
   knob: {
     x: 240,
     y: 260,
@@ -816,6 +824,8 @@ function startLevel4() {
   state.level3Active = false;
   state.l4Resistance = 0.2;
   state.l4CurrentTorque = 67;
+  state.l4Stopped = false;
+  l4RecoveryPanel.classList.add("hidden");
   l4Slider.value = 20;
   l4SliderReadout.textContent = "20%";
   showScreen(level4Container);
@@ -824,7 +834,7 @@ function startLevel4() {
 function renderLevel4(dt) {
   const control = state.l4Resistance;
   // Reverse rotation when control < 0.6, forward when > 0.6
-  const spinSpeed = (control - 0.6) * 0.22;
+  const spinSpeed = state.l4Stopped ? 0 : (control - 0.6) * 0.22;
   state.l4RotorAngle += spinSpeed * (dt * 60);
 
   const voltage = (control - 0.6) * 15;
@@ -842,6 +852,22 @@ function renderLevel4(dt) {
     l4TorqueWarning.classList.remove("hidden");
   } else {
     l4TorqueWarning.classList.add("hidden");
+  }
+
+  const flywheelRpm = Math.round(control * 1200);
+  const flywheelPct = clamp((flywheelRpm / 1200) * 100, 0, 100);
+  const flywheelSafe = flywheelRpm >= 600 && flywheelRpm <= 1020;
+
+  l4FlywheelSpeedValue.textContent = `${flywheelRpm} RPM`;
+  l4FlywheelMeterFill.style.width = `${flywheelPct}%`;
+  l4FlywheelMeterFill.style.backgroundColor = flywheelSafe ? "#3fb950" : "#f85149";
+  l4FlywheelStatus.classList.remove("status-correct", "status-high");
+  if (flywheelSafe) {
+    l4FlywheelStatus.textContent = "Inside Safe Range";
+    l4FlywheelStatus.classList.add("status-correct");
+  } else {
+    l4FlywheelStatus.textContent = "Outside Safe Range";
+    l4FlywheelStatus.classList.add("status-high");
   }
 
   l4Ctx.clearRect(0, 0, level4Canvas.width, level4Canvas.height);
@@ -1069,6 +1095,20 @@ l4Slider.addEventListener("input", (event) => {
   const val = Number(event.target.value);
   state.l4Resistance = clamp(val / 100, 0, 1);
   l4SliderReadout.textContent = `${val}%`;
+});
+
+l4EmergencyStopBtn.addEventListener("click", () => {
+  state.l4Stopped = true;
+  l4RecoveryPanel.classList.remove("hidden");
+});
+
+l4ResumeBtn.addEventListener("click", () => {
+  state.l4Stopped = false;
+  l4RecoveryPanel.classList.add("hidden");
+});
+
+l4RetryBtn.addEventListener("click", () => {
+  startLevel4();
 });
 
 l3Slider.addEventListener("input", (event) => {

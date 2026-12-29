@@ -303,7 +303,25 @@
           <div id="l4TorqueMeterFill" class="meter-fill" style="width: 67%; background-color: #f85149;"></div>
         </div>
       </div>
+      <div class="voltage-meter">
+        <div class="meter-header">
+          <span>Flywheel Speed: <strong id="l4FlywheelSpeedValue">240 RPM</strong></span>
+          <span id="l4FlywheelStatus" class="voltage-status status-high">Outside Safe Range</span>
+        </div>
+        <div class="meter-bar">
+          <div id="l4FlywheelMeterFill" class="meter-fill" style="width: 20%; background-color: #f85149;"></div>
+        </div>
+      </div>
+      <div class="control-status">
+        <button id="l4EmergencyStopBtn" class="menu-btn small-btn" style="background-color: #da3633; border-color: #f85149;">Emergency Stop</button>
+      </div>
     </section>
+
+    <div id="l4RecoveryPanel" class="task-banner hidden">
+      <strong>Emergency Stop Activated:</strong> Turbine movement halted safely.
+      <button id="l4ResumeBtn" class="menu-btn small-btn primary" style="margin-left: 10px;">Resume</button>
+      <button id="l4RetryBtn" class="menu-btn small-btn" style="margin-left: 6px;">Retry</button>
+    </div>
   </div>
 
   <!-- Level 3 Success Screen -->
