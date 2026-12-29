@@ -132,6 +132,8 @@ const l5SliderReadout = document.getElementById("l5SliderReadout");
 const l5GridLoadValue = document.getElementById("l5GridLoadValue");
 const l5RestorationValue = document.getElementById("l5RestorationValue");
 const l5RestorationMeterFill = document.getElementById("l5RestorationMeterFill");
+const l5EnergyValue = document.getElementById("l5EnergyValue");
+const l5EnergyMeterFill = document.getElementById("l5EnergyMeterFill");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -191,6 +193,7 @@ const state = {
   l5OutputPct: 50,
   l5RotorAngle: 0,
   l5RestorationPct: 0,
+  l5EnergyPct: 100,
   knob: {
     x: 240,
     y: 260,
@@ -995,10 +998,13 @@ function startLevel5() {
   state.level4Active = false;
   state.l5OutputPct = 50;
   state.l5RestorationPct = 0;
+  state.l5EnergyPct = 100;
   l5Slider.value = 50;
   l5SliderReadout.textContent = "50%";
   l5RestorationValue.textContent = "0%";
   l5RestorationMeterFill.style.width = "0%";
+  l5EnergyValue.textContent = "100%";
+  l5EnergyMeterFill.style.width = "100%";
   showScreen(level5Container);
 }
 
@@ -1013,11 +1019,16 @@ function renderLevel5(dt) {
 
   if (state.l5OutputPct >= 75) {
     state.l5RestorationPct = clamp(state.l5RestorationPct + 25 * dt, 0, 100);
+    state.l5EnergyPct = clamp(state.l5EnergyPct - 25 * dt, 0, 100);
   }
   const restRounded = Math.round(state.l5RestorationPct);
   l5RestorationValue.textContent = `${restRounded}%`;
   l5RestorationMeterFill.style.width = `${restRounded}%`;
   l5RestorationMeterFill.style.backgroundColor = restRounded >= 100 ? "#3fb950" : "#58a6ff";
+
+  const energyRounded = Math.round(state.l5EnergyPct);
+  l5EnergyValue.textContent = `${energyRounded}%`;
+  l5EnergyMeterFill.style.width = `${energyRounded}%`;
 
   // Distinct power station background
   l5Ctx.fillStyle = "#09111a";
