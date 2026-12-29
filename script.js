@@ -151,6 +151,7 @@ const state = {
   l3Score: 0,
   l4Resistance: 0.2,
   l4RotorAngle: 0,
+  l4CurrentTorque: 67,
   knob: {
     x: 240,
     y: 260,
@@ -814,6 +815,7 @@ function startLevel4() {
   state.level2Active = false;
   state.level3Active = false;
   state.l4Resistance = 0.2;
+  state.l4CurrentTorque = 67;
   l4Slider.value = 20;
   l4SliderReadout.textContent = "20%";
   showScreen(level4Container);
@@ -830,7 +832,9 @@ function renderLevel4(dt) {
   l4RotationValue.textContent = isReverse ? "REVERSE" : "FORWARD";
   l4VoltageValue.textContent = `${voltage.toFixed(1)} V`;
 
-  const reverseTorquePct = control < 0.6 ? Math.round(((0.6 - control) / 0.6) * 100) : 0;
+  const targetTorque = control < 0.6 ? ((0.6 - control) / 0.6) * 100 : 0;
+  state.l4CurrentTorque += (targetTorque - state.l4CurrentTorque) * Math.min(1, dt * 6);
+  const reverseTorquePct = Math.round(state.l4CurrentTorque);
   l4TorqueValue.textContent = `${reverseTorquePct}%`;
   l4TorqueMeterFill.style.width = `${reverseTorquePct}%`;
   l4TorqueMeterFill.style.backgroundColor = reverseTorquePct >= 60 ? "#f85149" : "#d29922";
