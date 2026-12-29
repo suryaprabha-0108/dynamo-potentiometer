@@ -131,10 +131,16 @@
         <h1>Level 2: Twin Motor Challenge</h1>
       </div>
       <div class="hud">
-        <span class="hud-item">Motor A: <strong id="motorASpeedValue">600 RPM</strong></span>
-        <span class="hud-item">Motor B: <strong id="motorBSpeedValue">450 RPM</strong></span>
+        <span class="hud-item">Time: <strong id="l2TimerValue">25.0 s</strong></span>
+        <span class="hud-item">Score: <strong id="l2ScoreValue">0</strong></span>
+        <span class="hud-item">Motor A: <strong id="motorASpeedValue">700 RPM</strong></span>
+        <span class="hud-item">Motor B: <strong id="motorBSpeedValue">700 RPM</strong></span>
       </div>
     </header>
+
+    <div class="task-banner" id="l2TaskBanner">
+      Task: Sync Motor A &amp; B (within 5%) and keep both &le; 80°C for <strong>4.0 s</strong> — Hold: <strong id="l2HoldProgressValue">0.0 / 4.0 s</strong>
+    </div>
 
     <main class="canvas-wrapper">
       <canvas id="level2Canvas" width="800" height="500"></canvas>
@@ -193,6 +199,65 @@
       WARNING: Motor overheating! Lower speed to cool down.
     </div>
   </div>
+
+  <!-- Level 3: Foggy Turbine -->
+  <div id="level3Container" class="game-container hidden">
+    <header class="game-header">
+      <div class="header-left">
+        <button id="mainMenuFromL3Btn" class="menu-btn small-btn">Main Menu</button>
+        <button id="backToLevelsFromL3Btn" class="menu-btn small-btn">Levels</button>
+        <h1>Level 3: Foggy Turbine</h1>
+      </div>
+      <div class="hud">
+        <span class="hud-item">Voltage: <strong id="l3VoltageValue">6.0 V</strong></span>
+        <span class="hud-item">Visibility: <strong>Low (Fog)</strong></span>
+      </div>
+    </header>
+
+    <main class="canvas-wrapper">
+      <canvas id="level3Canvas" width="800" height="500"></canvas>
+    </main>
+
+    <section class="control-panel" aria-label="Level 3 Control Panel">
+      <div class="control-group">
+        <label for="l3Slider">Turbine Potentiometer: <strong id="l3SliderReadout">50%</strong></label>
+        <input type="range" id="l3Slider" min="0" max="100" value="50" />
+      </div>
+      <div class="voltage-meter">
+        <div class="meter-header">
+          <span>Voltage Meter: <strong id="l3MeterVoltageValue">6.0 V</strong></span>
+        </div>
+        <div class="meter-bar">
+          <div id="l3MeterFill" class="meter-fill" style="width: 50%;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Level 2 Success Screen -->
+  <section id="level2SuccessScreen" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="screen-title success-title">Level 2 Complete!</h2>
+      <p class="result-text">Motors synchronized safely. Level 3 is now unlocked!</p>
+      <p class="result-score">Score: <strong id="l2FinalScoreValue">0</strong></p>
+      <div class="menu-actions">
+        <button id="l2SuccessLevelsBtn" class="menu-btn primary">Level Select</button>
+        <button id="l2SuccessRetryBtn" class="menu-btn">Play Again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Level 2 Time Out / Retry Screen -->
+  <section id="level2FailScreen" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="screen-title fail-title">Time's Up!</h2>
+      <p class="result-text">You ran out of time before completing the twin motor sync.</p>
+      <div class="menu-actions">
+        <button id="l2FailRetryBtn" class="menu-btn primary">Retry</button>
+        <button id="l2FailLevelsBtn" class="menu-btn secondary">Level Select</button>
+      </div>
+    </div>
+  </section>
 
   <!-- Level 1 Success Screen -->
   <section id="levelSuccessScreen" class="menu-screen hidden">

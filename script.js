@@ -51,6 +51,27 @@ const tempAMeterFill = document.getElementById("tempAMeterFill");
 const tempBMeterFill = document.getElementById("tempBMeterFill");
 const overheatWarning = document.getElementById("overheatWarning");
 const fanToggleBtn = document.getElementById("fanToggleBtn");
+const l2TimerValue = document.getElementById("l2TimerValue");
+const l2ScoreValue = document.getElementById("l2ScoreValue");
+const l2HoldProgressValue = document.getElementById("l2HoldProgressValue");
+const level2SuccessScreen = document.getElementById("level2SuccessScreen");
+const level2FailScreen = document.getElementById("level2FailScreen");
+const l2FinalScoreValue = document.getElementById("l2FinalScoreValue");
+const l2SuccessLevelsBtn = document.getElementById("l2SuccessLevelsBtn");
+const l2SuccessRetryBtn = document.getElementById("l2SuccessRetryBtn");
+const l2FailRetryBtn = document.getElementById("l2FailRetryBtn");
+const l2FailLevelsBtn = document.getElementById("l2FailLevelsBtn");
+
+const level3Container = document.getElementById("level3Container");
+const level3Canvas = document.getElementById("level3Canvas");
+const l3Ctx = level3Canvas.getContext("2d");
+const mainMenuFromL3Btn = document.getElementById("mainMenuFromL3Btn");
+const backToLevelsFromL3Btn = document.getElementById("backToLevelsFromL3Btn");
+const l3VoltageValue = document.getElementById("l3VoltageValue");
+const l3Slider = document.getElementById("l3Slider");
+const l3SliderReadout = document.getElementById("l3SliderReadout");
+const l3MeterVoltageValue = document.getElementById("l3MeterVoltageValue");
+const l3MeterFill = document.getElementById("l3MeterFill");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -79,6 +100,14 @@ const state = {
   motorBTemp: 30,
   safeTempLimit: 80,
   fanOn: false,
+  level2Active: false,
+  l2TimeLeft: 25.0,
+  l2HoldTime: 0.0,
+  l2RequiredHoldTime: 4.0,
+  l2Score: 0,
+  l3Resistance: 0.5,
+  l3RotorAngle: 0,
+  fogOffset: 0,
   knob: {
     x: 240,
     y: 260,
@@ -388,20 +417,39 @@ function updateLevel2SyncMeter() {
   }
 }
 
+function unlockLevel3() {
+  const level3Btn = document.querySelector('.level-btn[data-level="3"]');
+  if (!level3Btn) return;
+  level3Btn.disabled = false;
+  level3Btn.classList.remove("locked");
+  const statusEl = level3Btn.querySelector(".level-status");
+  if (statusEl) {
+    statusEl.textContent = "Play";
+    statusEl.classList.add("unlocked");
+  }
+}
+
 function startLevel2() {
   state.levelActive = false;
-  state.motorASpeedPct = 50;
-  state.motorBSpeedPct = 50;
+  state.level2Active = true;
+  state.l2TimeLeft = 25.0;
+  state.l2HoldTime = 0.0;
+  state.l2Score = 0;
+  state.motorASpeedPct = 70;
+  state.motorBSpeedPct = 30;
   state.motorATemp = 30;
   state.motorBTemp = 30;
   state.fanOn = false;
   fanToggleBtn.textContent = "Fan: OFF";
   fanToggleBtn.classList.remove("active");
-  motorASlider.value = 50;
-  motorBSlider.value = 50;
-  motorASliderReadout.textContent = "50%";
-  motorBSliderReadout.textContent = "50%";
+  motorASlider.value = 70;
+  motorBSlider.value = 30;
+  motorASliderReadout.textContent = "70%";
+  motorBSliderReadout.textContent = "30%";
   overheatWarning.classList.add("hidden");
+  l2TimerValue.textContent = "25.0 s";
+  l2ScoreValue.textContent = "0";
+  l2HoldProgressValue.textContent = "0.0 / 4.0 s";
   updateLevel2SyncMeter();
   showScreen(level2Container);
 }
@@ -483,6 +531,35 @@ function renderLevel2(dt) {
     overheatWarning.classList.add("hidden");
   }
 
+  if (state.level2Active) {
+    state.l2TimeLeft -= dt;
+    const isSynced = Math.abs(state.motorASpeedPct - state.motorBSpeedPct) <= 5;
+    const tempsSafe = !aOver && !bOver;
+
+    if (isSynced && tempsSafe) {
+      state.l2HoldTime += dt;
+      if (state.l2HoldTime >= state.l2RequiredHoldTime) {
+        state.level2Active = false;
+        state.l2Score = 150 + Math.round(Math.max(0, state.l2TimeLeft) * 10);
+        l2ScoreValue.textContent = `${state.l2Score}`;
+        l2FinalScoreValue.textContent = `${state.l2Score}`;
+        unlockLevel3();
+        showScreen(level2SuccessScreen);
+      }
+    } else {
+      state.l2HoldTime = Math.max(0, state.l2HoldTime - dt * 0.5);
+    }
+
+    if (state.level2Active && state.l2TimeLeft <= 0) {
+      state.l2TimeLeft = 0;
+      state.level2Active = false;
+      showScreen(level2FailScreen);
+    }
+
+    l2TimerValue.textContent = `${Math.max(0, state.l2TimeLeft).toFixed(1)} s`;
+    l2HoldProgressValue.textContent = `${state.l2HoldTime.toFixed(1)} / ${state.l2RequiredHoldTime.toFixed(1)} s`;
+  }
+
   l2Ctx.clearRect(0, 0, level2Canvas.width, level2Canvas.height);
 
   // Connecting wires from left source to Motor A and Motor B
@@ -510,6 +587,85 @@ function renderLevel2(dt) {
 
   drawLevel2Motor(460, 150, 62, state.motorAAngle, "MOTOR A", speedA, "#3fb950");
   drawLevel2Motor(460, 350, 62, state.motorBAngle, "MOTOR B", speedB, "#58a6ff");
+}
+
+function startLevel3() {
+  state.levelActive = false;
+  state.level2Active = false;
+  state.l3Resistance = 0.5;
+  l3Slider.value = 50;
+  l3SliderReadout.textContent = "50%";
+  showScreen(level3Container);
+}
+
+function renderLevel3(dt) {
+  const power = 1 - state.l3Resistance;
+  const voltage = power * 12;
+  const voltagePct = clamp((voltage / 12) * 100, 0, 100);
+
+  state.l3RotorAngle += (0.015 + power * 0.14) * (dt * 60);
+  state.fogOffset = (state.fogOffset + dt * 35) % 800;
+
+  l3VoltageValue.textContent = `${voltage.toFixed(1)} V`;
+  l3MeterVoltageValue.textContent = `${voltage.toFixed(1)} V`;
+  l3MeterFill.style.width = `${voltagePct}%`;
+
+  // Dark background
+  l3Ctx.fillStyle = "#07090d";
+  l3Ctx.fillRect(0, 0, level3Canvas.width, level3Canvas.height);
+
+  // Connecting wire
+  l3Ctx.strokeStyle = "#21262d";
+  l3Ctx.lineWidth = 6;
+  l3Ctx.beginPath();
+  l3Ctx.moveTo(260, 250);
+  l3Ctx.lineTo(540, 250);
+  l3Ctx.stroke();
+
+  // Turbine
+  l3Ctx.beginPath();
+  l3Ctx.arc(200, 250, 64, 0, Math.PI * 2);
+  l3Ctx.fillStyle = "#161b22";
+  l3Ctx.fill();
+  l3Ctx.lineWidth = 3;
+  l3Ctx.strokeStyle = "#58a6ff";
+  l3Ctx.stroke();
+
+  l3Ctx.save();
+  l3Ctx.translate(200, 250);
+  l3Ctx.rotate(state.l3RotorAngle);
+  for (let i = 0; i < 4; i++) {
+    l3Ctx.rotate(Math.PI / 2);
+    l3Ctx.fillStyle = "#58a6ff";
+    l3Ctx.fillRect(-5, -52, 10, 42);
+  }
+  l3Ctx.restore();
+
+  l3Ctx.fillStyle = "#8b949e";
+  l3Ctx.font = "600 14px system-ui, sans-serif";
+  l3Ctx.textAlign = "center";
+  l3Ctx.fillText("FOGGY TURBINE", 200, 342);
+
+  // Motor
+  l3Ctx.beginPath();
+  l3Ctx.arc(600, 250, 64, 0, Math.PI * 2);
+  l3Ctx.fillStyle = "#161b22";
+  l3Ctx.fill();
+  l3Ctx.lineWidth = 3;
+  l3Ctx.strokeStyle = "#3fb950";
+  l3Ctx.stroke();
+  l3Ctx.fillStyle = "#8b949e";
+  l3Ctx.fillText("MOTOR", 600, 342);
+
+  // Animated drifting fog layers
+  for (let i = 0; i < 3; i++) {
+    const x = ((state.fogOffset + i * 300) % 1000) - 100;
+    const fogGrad = l3Ctx.createRadialGradient(x, 220 + i * 40, 20, x, 220 + i * 40, 240);
+    fogGrad.addColorStop(0, "rgba(180, 200, 220, 0.24)");
+    fogGrad.addColorStop(1, "rgba(180, 200, 220, 0)");
+    l3Ctx.fillStyle = fogGrad;
+    l3Ctx.fillRect(0, 0, level3Canvas.width, level3Canvas.height);
+  }
 }
 
 function gameLoop(now = performance.now()) {
@@ -558,6 +714,9 @@ function gameLoop(now = performance.now()) {
   if (!level2Container.classList.contains("hidden")) {
     renderLevel2(dt);
   }
+  if (!level3Container.classList.contains("hidden")) {
+    renderLevel3(dt);
+  }
 
   requestAnimationFrame(gameLoop);
 }
@@ -569,6 +728,9 @@ function showScreen(screenToShow) {
     settingsPanel,
     gameContainer,
     level2Container,
+    level3Container,
+    level2SuccessScreen,
+    level2FailScreen,
     levelSuccessScreen,
     levelFailScreen
   ].forEach((el) => {
@@ -591,6 +753,7 @@ mainMenuFromL1Btn.addEventListener("click", () => {
 });
 
 mainMenuFromL2Btn.addEventListener("click", () => {
+  state.level2Active = false;
   showScreen(mainMenu);
 });
 
@@ -615,6 +778,8 @@ levelButtons.forEach((btn) => {
     if (btn.disabled || btn.classList.contains("locked")) return;
     if (btn.dataset.level === "2") {
       startLevel2();
+    } else if (btn.dataset.level === "3") {
+      startLevel3();
     } else {
       startLevel1();
     }
@@ -622,7 +787,38 @@ levelButtons.forEach((btn) => {
 });
 
 backToLevelsFromL2Btn.addEventListener("click", () => {
+  state.level2Active = false;
   showScreen(levelSelectScreen);
+});
+
+l2SuccessLevelsBtn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+l2SuccessRetryBtn.addEventListener("click", () => {
+  startLevel2();
+});
+
+l2FailRetryBtn.addEventListener("click", () => {
+  startLevel2();
+});
+
+l2FailLevelsBtn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+mainMenuFromL3Btn.addEventListener("click", () => {
+  showScreen(mainMenu);
+});
+
+backToLevelsFromL3Btn.addEventListener("click", () => {
+  showScreen(levelSelectScreen);
+});
+
+l3Slider.addEventListener("input", (event) => {
+  const val = Number(event.target.value);
+  state.l3Resistance = clamp(val / 100, 0, 1);
+  l3SliderReadout.textContent = `${val}%`;
 });
 
 fanToggleBtn.addEventListener("click", () => {
