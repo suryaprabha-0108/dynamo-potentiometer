@@ -50,6 +50,7 @@ const tempBValue = document.getElementById("tempBValue");
 const tempAMeterFill = document.getElementById("tempAMeterFill");
 const tempBMeterFill = document.getElementById("tempBMeterFill");
 const overheatWarning = document.getElementById("overheatWarning");
+const fanToggleBtn = document.getElementById("fanToggleBtn");
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -77,6 +78,7 @@ const state = {
   motorATemp: 30,
   motorBTemp: 30,
   safeTempLimit: 80,
+  fanOn: false,
   knob: {
     x: 240,
     y: 260,
@@ -392,6 +394,9 @@ function startLevel2() {
   state.motorBSpeedPct = 50;
   state.motorATemp = 30;
   state.motorBTemp = 30;
+  state.fanOn = false;
+  fanToggleBtn.textContent = "Fan: OFF";
+  fanToggleBtn.classList.remove("active");
   motorASlider.value = 50;
   motorBSlider.value = 50;
   motorASliderReadout.textContent = "50%";
@@ -448,8 +453,9 @@ function renderLevel2(dt) {
   motorBStatus.textContent = `${speedB} RPM`;
 
   // Update motor temperatures gradually while running
-  const heatRateA = state.motorASpeedPct > 0 ? (state.motorASpeedPct / 100) * 6 : -4;
-  const heatRateB = state.motorBSpeedPct > 0 ? (state.motorBSpeedPct / 100) * 6 : -4;
+  const cooling = state.fanOn ? 8 : 0;
+  const heatRateA = (state.motorASpeedPct > 0 ? (state.motorASpeedPct / 100) * 6 : -4) - cooling;
+  const heatRateB = (state.motorBSpeedPct > 0 ? (state.motorBSpeedPct / 100) * 6 : -4) - cooling;
   state.motorATemp = clamp(state.motorATemp + heatRateA * dt, 25, 100);
   state.motorBTemp = clamp(state.motorBTemp + heatRateB * dt, 25, 100);
 
@@ -617,6 +623,12 @@ levelButtons.forEach((btn) => {
 
 backToLevelsFromL2Btn.addEventListener("click", () => {
   showScreen(levelSelectScreen);
+});
+
+fanToggleBtn.addEventListener("click", () => {
+  state.fanOn = !state.fanOn;
+  fanToggleBtn.textContent = state.fanOn ? "Fan: ON" : "Fan: OFF";
+  fanToggleBtn.classList.toggle("active", state.fanOn);
 });
 
 motorASlider.addEventListener("input", (event) => {

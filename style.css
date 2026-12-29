@@ -463,6 +463,12 @@ body {
   text-align: center;
 }
 
+.fan-btn.active {
+  background-color: #1f6feb;
+  border-color: #58a6ff;
+  color: #ffffff;
+}
+
 .game-footer {
   font-size: 0.85rem;
   color: #8b949e;
